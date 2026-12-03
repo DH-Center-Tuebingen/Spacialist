@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\Plugin;
 
 use App\Models\Plugin\Hook;
@@ -93,7 +94,7 @@ class HookService extends PluginService {
         }
     }
 
-    public function addHook(array $hook, Plugin $plugin) {
+    public function addHook(array $hook, Plugin $plugin): void {
         $hookModel = self::createHookFromJson($hook, $plugin);
         $pluginNamespace = PluginDirectory::namespaceOf($plugin->name);
 
@@ -113,7 +114,7 @@ class HookService extends PluginService {
      * @param mixed $request - The request object to pass to the hook methods
      * @param mixed $response - The response object to pass to the hook methods. This is passed by reference so hooks can modify it directly.
      */
-    public function executeHooks(string $src, $request, $response) {
+    public function executeHooks(string $src, $request, $response): mixed {
         $hooks = $this->getHooksFor($src);
         foreach($hooks as $hook) {
             try {
@@ -136,7 +137,7 @@ class HookService extends PluginService {
      * @param string $src - The source to get hooks for(e.g. route name or other identifier)
      * @return array - An array of hooks matching the source, sorted by their order attribute (ascending). Hooks without an order attribute are treated as 0.
      */
-    public function getHooksFor(string $src) {
+    public function getHooksFor(string $src): array {
         $hooks = $this->getData();
         $matchingHooks = $hooks[$src] ?? [];
         usort($matchingHooks, function ($a, $b) {

@@ -30,7 +30,7 @@ trait BootstrapCache {
             }
         }
 
-        $filePath = $this->getCachFilePath();
+        $filePath = $this->getCacheFilePath();
         try {
             $this->cache();
         } catch(\Exception $e) {
@@ -59,11 +59,11 @@ trait BootstrapCache {
      * Build the cache array from the source of truth.
      */
     public function cache(): array {
-        File::ensureDirectoryExists(dirname($this->getCachFilePath()));
+        File::ensureDirectoryExists(dirname($this->getCacheFilePath()));
 
         $this->data = $this->fetch() ?? [];
         File::put(
-            $this->getCachFilePath(),
+            $this->getCacheFilePath(),
             $this->export($this->data)
         );
 
@@ -92,13 +92,13 @@ trait BootstrapCache {
      * @return array - Array of cached items.
      */
     public function load(): array {
-        if(!File::exists($this->getCachFilePath())) {
+        if(!File::exists($this->getCacheFilePath())) {
             throw new RuntimeException(
                 static::class . ' cached data not found. Run build.'
             );
         }
 
-        $data = require $this->getCachFilePath();
+        $data = require $this->getCacheFilePath();
 
         if(!is_array($data)) {
             throw new RuntimeException(
@@ -113,7 +113,7 @@ trait BootstrapCache {
      * Get's the absolute system path to the cache file.
      * @return string
      */
-    protected function getCachFilePath(): string {
+    protected function getCacheFilePath(): string {
         if(!$this->getCacheName()) {
             throw new RuntimeException(
                 static::class . ' cache path is not defined.'
@@ -135,14 +135,14 @@ trait BootstrapCache {
      * Determine if the cache exists.
      */
     public function cacheExists(): bool {
-        return File::exists($this->getCachFilePath());
+        return File::exists($this->getCacheFilePath());
     }
 
     /**
      * Delete the cache.
      */
     public function clearCache(): void {
-        File::delete($this->getCachFilePath());
+        File::delete($this->getCacheFilePath());
         $this->data = null;
     }
 

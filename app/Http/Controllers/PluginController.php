@@ -44,7 +44,7 @@ class PluginController extends Controller {
             abort(403, __('This plugin is already installed'));
         }
     }
-    
+
     private function requirePermission(string $permission) {
         $user = auth()->user();
         if(!$user || !$user->can($permission)) {
@@ -56,21 +56,21 @@ class PluginController extends Controller {
             abort(403, __("Missing permission: :permission", ['permission' => $permission]));
         }
     }
-    
+
     private function requireWritePermission() {
         $this->requirePermission('plugin_write');
     }
-    
+
     private function requireCreatePermission() {
         $this->requirePermission('plugin_create');
     }
-    
+
     private function requireDeletePermission() {
         $this->requirePermission('plugin_delete');
     }
 
     public function uploadPlugin(Request $request) {
-    $this->requireCreatePermission();
+        $this->requireCreatePermission();
 
         $this->validate($request, [
             'file' => 'required|file'
@@ -82,7 +82,7 @@ class PluginController extends Controller {
             $uploadResult = $uploader->upload($request->file('file'));
         } catch(Exception $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 422);
         }
 
@@ -123,11 +123,11 @@ class PluginController extends Controller {
         }
 
         return response()->json([
-            "plugin" => $plugin,
-            "scripts" => [app(PluginManager::class)->scriptService->getUrl($plugin)],
-            "styles" => app(PluginManager::class)->cssService->getUrls($plugin),
-            "updated" => $uploadResult->isUpdate(),
-            "fromVersion" => $fromVersion,
+            'plugin' => $plugin,
+            'scripts' => [app(PluginManager::class)->scriptService->getUrl($plugin)],
+            'styles' => app(PluginManager::class)->cssService->getUrls($plugin),
+            'updated' => $uploadResult->isUpdate(),
+            'fromVersion' => $fromVersion,
         ]);
     }
 
@@ -150,17 +150,17 @@ class PluginController extends Controller {
             app(PluginManager::class)->install($plugin);
         } catch(ModelNotFoundException $e) {
             return response()->json([
-                'error' => __('Error while installing plugin. Preset does not exist.')
+                'error' => __('Error while installing plugin. Preset does not exist.'),
             ], 403);
         } catch(PluginLifecycleException $e) {
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 422);
         } catch(Exception $e) {
             report($e);
             PluginLog::for($plugin)->error("Unexpected error during plugin installation: " . $e->getMessage(), ['exception' => $e]);
             return response()->json([
-                'error' => __('Error while installing plugin. Please check file permissions or ask your system administrator.')
+                'error' => __('Error while installing plugin. Please check file permissions or ask your system administrator.'),
             ], 403);
         }
 
@@ -196,7 +196,7 @@ class PluginController extends Controller {
             ]);
         } catch(ModelNotFoundException $e) {
             // Already uninstalled
-            return response()->json([], 204);
+            return response()->json(null, 204);
         }
     }
 
@@ -344,14 +344,14 @@ class PluginController extends Controller {
     public function addMigrationToDatabase(Request $request, Plugin $plugin) {
         $this->requireWritePermission();
         $this->validate($request, [
-            'name' => 'required|string'
+            'name' => 'required|string',
         ]);
 
         $migrationName = $request->input('name');
         $missingMigrations = app(MigrationService::class)->getMissingMigrations($plugin);
         if(!in_array($migrationName, $missingMigrations)) {
             return response()->json([
-                'error' => __('This migration does not exist or has already been run.')
+                'error' => __('This migration does not exist or has already been run.'),
             ], 400);
         }
 

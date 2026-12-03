@@ -32,7 +32,7 @@
         "file": "Datei",
         "remove_file": "Datei entfernen",
         "no_file": "Keine Datei vorhanden",
-        "file_drop_here": "Datei hier fallen lassen ...",
+        "file_drop_here": "Datei hier ablegen…",
         "list": {
             "and_more": "und weitere | und {cnt} weitere",
             "nr_of_entries": "Keine Einträge | 1 Eintrag | {cnt} Einträge",

@@ -3,7 +3,6 @@
 namespace App\Registries;
 
 use App\AttributeTypes\AttributeBase;
-use App\Plugin;
 use App\Services\Plugin\AttributeService;
 use Illuminate\Support\Arr;
 

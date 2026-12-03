@@ -9,8 +9,8 @@ class VersionInfo {
         private int $major = 0,
         private int $minor = 0,
         private int $patch = 0,
-        private string $release ="",
-        private string $releaseName ="",
+        private string $release = "",
+        private string $releaseName = "",
         private ?string $releaseHash = null,
         private string $time = "",
     ) {
@@ -64,7 +64,7 @@ class VersionInfo {
      * Get's the release version with the version prefix.
      * @return string - The release version with the version prefix, e.g. v1.3.10
      */
-    public function getRelease() {
+    public function getRelease(): string {
         return $this->release;
     }
 
@@ -72,11 +72,11 @@ class VersionInfo {
      * Get's the release version as string without prefix.
      * @return string - The release version as a string without the 'v' prefix, e.g. 1.3.10
      */
-    public function getReleaseRaw() {
+    public function getReleaseRaw(): string {
         return $this->major . '.' . $this->minor . '.' . $this->patch;
     }
 
-    public function getReleaseName() {
+    public function getReleaseName(): string {
         return $this->releaseName;
     }
 
@@ -84,11 +84,11 @@ class VersionInfo {
         return $this->releaseHash;
     }
 
-    public function getReadableRelease() {
+    public function getReadableRelease(): string {
         return "$this->release ($this->releaseName)";
     }
 
-    public function getFullRelease() {
+    public function getFullRelease(): string {
         $releaseName = Str::lower($this->releaseName);
         $release = "$this->release-$releaseName";
         if(isset($this->releaseHash)) {
@@ -97,19 +97,19 @@ class VersionInfo {
         return $release;
     }
 
-    public function getMajor() {
+    public function getMajor(): string {
         return $this->major;
     }
 
-    public function getMinor() {
+    public function getMinor(): string {
         return $this->minor;
     }
 
-    public function getPatch() {
+    public function getPatch(): string {
         return $this->patch;
     }
 
-    public function getTime() {
+    public function getTime(): string {
         return $this->time;
     }
 

@@ -2,14 +2,13 @@
 
 namespace App\File;
 
-use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-/***
+/**
  * This class manages a single directory inside a disk.
  * It ensures that all files that are uploaded or accessed will
  * be stored inside the specified directory.
@@ -66,10 +65,10 @@ class Directory {
      * @return bool True if the file was deleted, false otherwise.
      */
     public function delete(?string $filepath): bool {
-        if(!$filepath){
+        if(!$filepath) {
             return false;
         }
-        if($this->contains($filepath)){
+        if($this->contains($filepath)) {
             return Storage::disk($this->disk)->delete($filepath);
         }
         return false;
@@ -80,7 +79,7 @@ class Directory {
      * @param string $fileName The name of the file to delete.
      * @return bool True if the file was deleted, false otherwise.
      */
-    public function deleteFile(string $fileName) : bool{
+    public function deleteFile(string $fileName): bool {
         $filepath = Str::finish($this->directory, DIRECTORY_SEPARATOR) . $fileName;
         return $this->delete($filepath);
     }

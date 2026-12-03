@@ -20,7 +20,7 @@ class Hook extends Model {
     /**
      * The plugin this hook belongs to.
      */
-    public function plugin(): BelongsTo  {
+    public function plugin(): BelongsTo {
         return $this->belongsTo(Plugin::class, 'plugin_id');
     }
 

@@ -135,8 +135,7 @@
                 });
 
                 const redirectRoute = computed(_ => {
-                    const currentRoute = useRoute();
-                    return currentRoute?.query?.redirectTo || { name: 'home' };
+                    return route?.query?.redirectTo || { name: 'home' };
                 });
 
                 // FUNCTIONS

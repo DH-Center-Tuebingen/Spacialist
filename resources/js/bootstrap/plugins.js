@@ -104,7 +104,7 @@ function requireOptions(options, requiredOptions) {
     requiredOptions.forEach(opt => {
         const missingOptions = []
         if(!options[opt]) {
-            missingOptions.push(opt)
+            missingOptions.push(opt);
         }
         if(missingOptions.length > 0) {
             throw new Error(`Missing required options: ${missingOptions.join(', ')}`);

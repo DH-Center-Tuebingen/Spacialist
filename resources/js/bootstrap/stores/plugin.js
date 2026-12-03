@@ -46,12 +46,12 @@ export const usePluginStore = defineStore('plugin', {
             this.stores[id] = defineStore(`plugin_${id}`, store);
         },
         async install(id) {
-            const data = await install(id)
-            this.updateOrAdd(data.plugin)
+            const data = await install(id);
+            this.updateOrAdd(data.plugin);
             appendScriptsAndStyles(data);
         },
         getPluginById(id) {
-            return this.plugins.find(plugin => plugin.id === id)
+            return this.plugins.find(plugin => plugin.id === id);
         },
         /**
          * Helper function to compose the plugin slot name. This is used to avoid conflicts between plugins, that want to register in the same slot,
@@ -81,11 +81,11 @@ export const usePluginStore = defineStore('plugin', {
             if(plugin.scripts) {
                 removeScripts(plugin.scripts);
             }
-            const downloadUrl = await publishScript(plugin.id)
+            const downloadUrl = await publishScript(plugin.id);
             appendScripts([downloadUrl]);
         },
         async refresh() {
-            const plugins = await refresh()
+            const plugins = await refresh();
             this.set(plugins);
         },
         async refreshInfo(plugin) {
@@ -191,16 +191,16 @@ export const usePluginStore = defineStore('plugin', {
             this.plugins = plugins;
         },
         async uninstall(id) {
-            const data = await uninstall(id)
+            const data = await uninstall(id);
             const plugin = data.plugin;
             const kebabedName = kebabCase(plugin.name);
-            this.updateOrAdd(plugin)
+            this.updateOrAdd(plugin);
 
             // We use the window element here, as it resulted in an error, when
             // trying to import the SpPS variable diretly:
             // `Cannot access "router" before initialization`
             // [TODO] This should be fixed in the plugin system rework.
-            if(window?.SpPS?.data?.plugins && window.SpPS.data.plugins[kebabedName]) {
+            if(window?.SpPS?.data?.plugins?.[kebabedName]) {
                 delete window?.SpPS.data.plugins[kebabedName];
             }
 
@@ -210,16 +210,16 @@ export const usePluginStore = defineStore('plugin', {
             removeScriptsAndStyles(data);
         },
         async upload(file) {
-            const response = await upload(file)
-            const plugin = response.plugin
-            this.updateOrAdd(plugin)
-            console.log('Plugin uploaded', plugin)
+            const response = await upload(file);
+            const plugin = response.plugin;
+            this.updateOrAdd(plugin);
+            console.log('Plugin uploaded', plugin);
             if(plugin.installed_at != null) {
                 appendScriptsAndStyles(response);
             }
             return response;
         },
-        unregisterAttributes(pluginName){
+        unregisterAttributes(pluginName) {
             filterAllChildArrays(this.registeredAttributes, (plugin) => plugin.of != pluginName);
         },
         unregisterSlots(pluginName) {
@@ -231,15 +231,15 @@ export const usePluginStore = defineStore('plugin', {
         updateOrAdd(plugin) {
             const idx = this.plugins.findIndex(p => p.id === plugin.id);
             if(idx > -1) {
-                this.plugins.splice(idx, 1, plugin)
+                this.plugins.splice(idx, 1, plugin);
             } else {
                 this.plugins.push(plugin);
             }
         },
         removePlugin(id) {
-            const pluginIndex = this.plugins.findIndex(cachedPlugin => cachedPlugin.id === id)
+            const pluginIndex = this.plugins.findIndex(cachedPlugin => cachedPlugin.id === id);
             if(pluginIndex != -1) {
-                this.plugins.splice(pluginIndex, 1, this.plugins[pluginIndex])
+                this.plugins.splice(pluginIndex, 1, this.plugins[pluginIndex]);
             }
         }
     },
@@ -255,7 +255,7 @@ export const usePluginStore = defineStore('plugin', {
 
                 return titleA.localeCompare(titleB);
             });
-        }
+        },
     },
 });
 

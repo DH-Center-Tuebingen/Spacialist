@@ -32,7 +32,7 @@
         "file": "File",
         "remove_file": "Remove file",
         "no_file": "No file",
-        "file_drop_here": "Drop file here ...",
+        "file_drop_here": "Drop file here…",
         "list": {
             "and_more": "and more | and {cnt} more",
             "nr_of_entries": "No Entries | 1 Entry | {cnt} Entries",

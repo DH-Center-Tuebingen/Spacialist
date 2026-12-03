@@ -95,10 +95,11 @@
         can,
     } from '@/helpers/helpers.js';
 
+    import { useLoad } from '@/composables/load.js';
+    import { useBootstrapDropdownZAdjust } from '@/composables/bootstrap-dropdown-z-adjust.js';
+
     import Plugin from './plugins/Plugin.vue';
     import LoadingContainer from './structure/LoadingContainer.vue';
-    import { useLoad } from '../composables/load';
-    import { useBootstrapDropdownZAdjust } from '@/composables/bootstrap-dropdown-z-adjust';
 
     export default {
         components: {
@@ -108,8 +109,8 @@
         setup(props) {
             const { t } = useI18n();
             const pluginStore = usePluginStore();
-            const { execAsync, error, loading } = useLoad()
-            const root = useTemplateRef('root')
+            const { execAsync, error, loading } = useLoad();
+            const root = useTemplateRef('root');
 
             // When the Plugins are shown in more than 1 column, the dropdown
             // is obscured by the next row, so we need to adjust the zIndex of

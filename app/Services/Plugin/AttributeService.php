@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\Plugin;
 
 use App\Exceptions\PluginLifecycleException;
@@ -43,7 +44,6 @@ class AttributeService extends PluginService {
         $attributeXmlNodes = $manifest->getTagNodes('attributes/attribute');
         $attributes = [];
         foreach($attributeXmlNodes as $attributeXmlNode) {
-
             if(!isset($attributeXmlNode['attributes']) || !isset($attributeXmlNode['attributes']['src'])) {
                 throw new PluginLifecycleException($plugin, "Invalid attribute declaration in plugin manifest of {$manifest->getName()}. Missing 'src' attribute.");
             }

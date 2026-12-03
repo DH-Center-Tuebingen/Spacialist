@@ -4,7 +4,9 @@ import i18n from '@/bootstrap/i18n.js';
 import useAttributeStore from './attribute.js';
 import useBibliographyStore from './bibliography.js';
 import useEntityStore from './entity.js';
+import usePluginStore from './plugin.js';
 import useUserStore from './user.js';
+
 
 import {
     checkAccess,
@@ -23,8 +25,6 @@ import {
 import {
     slugify,
 } from '@/helpers/helpers.js';
-
-import { usePluginStore } from './plugin.js';
 
 const resetState = ctx => {
     ctx.appInitialized = false;
@@ -132,7 +132,7 @@ export const useSystemStore = defineStore('system', {
             entityStore.initializeEntityTypes(preData.entityTypes);
             userStore.setPreferences(preData.preferences);
             pluginStore.set(preData.plugins);
-            
+
             if(locale?.value) {
                 locale.value = this.getPreference('prefs.gui-language');
             }
@@ -145,7 +145,7 @@ export const useSystemStore = defineStore('system', {
             bibliographyStore.initialize(preData.bibliography);
             this.setTags(preData.tags);
             this.version = preData.version;
-            
+
             this.geometryTypes = preData.geometryTypes;
             attributeStore.setAttributeTypes(preData.attributeTypes);
         },

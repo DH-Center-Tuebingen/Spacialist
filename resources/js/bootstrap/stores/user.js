@@ -142,9 +142,6 @@ export const useUserStore = defineStore('user', {
                 return state.rolePresets.find(preset => preset[prop] = value) || {};
             };
         },
-        userLoggedIn(state) {
-            return !!state.user;
-        }
     },
     actions: {
         async checkAuth() {

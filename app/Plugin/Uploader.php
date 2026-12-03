@@ -11,7 +11,6 @@ use SplFileInfo;
 use ZipArchive;
 
 class Uploader {
-
     const BACKUP_DIRECTORY = ".backups";
 
     /**

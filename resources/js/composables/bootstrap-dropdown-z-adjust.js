@@ -39,14 +39,14 @@ export const useBootstrapDropdownZAdjust = (rootElementRef, closest = '.col', zI
                 dropdown.addEventListener('show.bs.dropdown', showBsDropdownHandler);
                 showBsDropdownMap.set(dropdown, showBsDropdownHandler);
             } else {
-                console.warn("Could not instantiate the zAdjust fix to element:", dropdown);
+                console.warn('Could not instantiate the zAdjust fix to element:', dropdown);
             }
 
             if(!hideBsDropdownMap.has(dropdown)) {
                 dropdown.addEventListener('hide.bs.dropdown', hideBsDropdownHandler);
                 hideBsDropdownMap.set(dropdown, hideBsDropdownHandler);
             } else {
-                console.warn("Could not instantiate the zAdjust fix to element:", dropdown);
+                console.warn('Could not instantiate the zAdjust fix to element:', dropdown);
             }
         });
     };

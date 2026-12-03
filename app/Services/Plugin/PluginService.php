@@ -33,7 +33,6 @@ use App\Plugin\Manifest as PluginManifest;
  *              -> Remove: Data is removed.
  */
 abstract class PluginService {
-
     #region INSTALL
 
     /**

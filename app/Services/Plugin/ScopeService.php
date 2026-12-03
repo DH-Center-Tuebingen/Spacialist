@@ -107,7 +107,7 @@ class ScopeService extends PluginService implements ManifestContent {
     /**
      * Get all scopes defined in Plugins for a given model class (e.g. App\Entity).
      */
-    public function getScopesFor(string $modelClass) {
+    public function getScopesFor(string $modelClass): array {
         $scopes = [];
         $pluginScopes = $this->getData(); // Ensure cache is loaded
         if(array_key_exists($modelClass, $pluginScopes)) {

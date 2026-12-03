@@ -565,7 +565,7 @@ export const useEntityStore = defineStore('entity', {
             }
         },
         async fetchChildren(id, sort = { by: 'rank', dir: 'asc' }) {
-            const childData = await fetchChildrenApi(id)
+            const childData = await fetchChildrenApi(id);
             return this.setDescendants({
                 entities: childData,
                 sort: sort,

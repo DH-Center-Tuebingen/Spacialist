@@ -28,7 +28,7 @@ class HookValidator implements ValidateThrow {
         return $hookModel;
     }
 
-    public function ensureRequiredFields(array $hookJson) {
+    public function ensureRequiredFields(array $hookJson): array {
         $missingFields  = [];
         $requiredFields = ['on', 'src'];
         foreach($requiredFields as $requiredField) {
@@ -43,7 +43,7 @@ class HookValidator implements ValidateThrow {
         return $hookJson;
     }
 
-    public function trimFields(array $hookJson) {
+    public function trimFields(array $hookJson): array {
         $fieldsToTrim = ['on', 'src', 'method'];
         foreach($fieldsToTrim as $field) {
             if(isset($hookJson[$field]) && is_string($hookJson[$field])) {

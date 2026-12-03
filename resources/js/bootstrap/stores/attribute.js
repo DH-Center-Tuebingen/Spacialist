@@ -3,6 +3,7 @@ import {
 } from 'pinia';
 
 import useEntityStore from './entity.js';
+import usePluginStore from './plugin.js';
 import useSystemStore from './system.js';
 
 import {
@@ -13,7 +14,6 @@ import {
 import {
     sortConcepts,
 } from '@/helpers/helpers.js';
-import usePluginStore from './plugin.js';
 
 export const useAttributeStore = defineStore('attribute', {
     state: _ => ({
@@ -52,8 +52,7 @@ export const useAttributeStore = defineStore('attribute', {
             return filteredSelection;
         },
         getTableAttributeTypes: state => state.attributeTypes.filter(type => type.in_table),
-        isFromPlugin: state => datatype => {          
-            const registeredPluginAttributes = usePluginStore().registeredAttributes;
+        isFromPlugin: state => datatype => {
             return !!usePluginStore().registeredAttributes[datatype];
         },
         getPluginAttributeLabel: state => datatype => {
@@ -61,7 +60,7 @@ export const useAttributeStore = defineStore('attribute', {
                 return attributeType.datatype == datatype && !!attributeType.plugin;
             });
 
-            return attributeType?.label ?? datatype ?? "N / A";
+            return attributeType?.label ?? datatype ?? 'N / A';
         },
     },
     actions: {

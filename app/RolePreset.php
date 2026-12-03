@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RolePreset extends Model
 {
@@ -22,11 +23,11 @@ class RolePreset extends Model
         'rule_set' => 'array',
     ];
 
-    public function plugin_presets() {
+    public function plugin_presets(): HasMany {
         return $this->hasMany('App\RolePresetPlugin', 'extends');
     }
 
-    public function getFullSetAttribute() {
+    public function getFullSetAttribute(): array {
         $allRules = $this->rule_set;
         $pluginPresets = $this->plugin_presets;
 
@@ -36,8 +37,8 @@ class RolePreset extends Model
 
         return $allRules;
     }
-    
-    public function uninstallFrom($pluginId) {
+
+    public function uninstallFrom(int $pluginId): void {
         $this->plugin_presets()->where('from', $pluginId)->delete();
     }
 }

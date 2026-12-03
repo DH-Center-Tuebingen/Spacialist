@@ -3,7 +3,8 @@
         <span v-if="loading">
             <i class="fas fa-fw fa-spinner fa-spin" />
         </span>
-        <alert v-else-if="error"
+        <alert
+            v-else-if="error"
             :message="error"
             :type="'danger'"
             :noicon="false"
@@ -21,6 +22,7 @@
         error: {
             type: String,
             required: false,
+            default: '',
         },
     });
 </script>

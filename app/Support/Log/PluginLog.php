@@ -90,5 +90,4 @@ class PluginLog extends Log {
     public static function logDebug(string $message, array $context = []): void {
         Log::channel(self::CHANNEL_NAME)->debug($message, $context);
     }
-
 }

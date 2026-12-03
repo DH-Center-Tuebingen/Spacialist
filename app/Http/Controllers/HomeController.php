@@ -16,7 +16,6 @@ use App\RolePreset;
 use App\Services\PluginManager;
 use App\ThConcept;
 use App\User;
-
 use App\VersionInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;

@@ -18,7 +18,7 @@ class Migration extends Model {
     protected $fillable = [
         'plugin_id',
         'migration',
-        'batch'
+        'batch',
     ];
 
     public static function getNextBatchNumber(): int {

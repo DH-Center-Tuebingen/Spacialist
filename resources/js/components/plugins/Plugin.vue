@@ -8,7 +8,10 @@
         >
             <div class="card-body d-flex flex-column pb-1">
                 <header class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <h5 class="card-title mb-0 text-truncate" :title="getPluginTitle(value)">
+                    <h5
+                        class="card-title mb-0 text-truncate"
+                        :title="getPluginTitle(value)"
+                    >
                         {{ getPluginTitle(value) }}
                     </h5>
                     <div class="toolbar d-flex align-items-center gap-1">
@@ -74,7 +77,7 @@
                                         </span>
                                     </button>
                                 </li>
-                                <div class="dropdown-divider"></div>
+                                <div class="dropdown-divider" />
                                 <li>
                                     <button
                                         type="button"
@@ -132,8 +135,10 @@
     } from '@/helpers/modal.js';
 
     import usePluginStore from '@/bootstrap/stores/plugin.js';
-    import { isInstalled as isPluginInstalled } from '@/helpers/plugins.js';
-    import { getPluginTitle } from '@/helpers/plugins';
+    import {
+        isInstalled as isPluginInstalled,
+        getPluginTitle,
+    } from '@/helpers/plugins.js';
 
     import MarkdownText from '@/components/mde/MarkdownText.vue';
 
@@ -209,10 +214,9 @@
             });
 
             const licence = computed(() => {
-                let licence = props.value.metadata?.licence || "";
-                licence = licence.trim();
-                licence = licence.toUpperCase();
-                return licence || '–';
+                return (props.value.metadata?.licence || '')
+                    .trim()
+                    .toUpperCase() || '-';
             });
 
             const description = computed(() => {
@@ -244,6 +248,6 @@
                 uninstall,
                 pluiginStore,
             };
-        }
+        },
     };
 </script>

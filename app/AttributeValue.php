@@ -5,15 +5,15 @@ namespace App;
 use App\Geodata;
 use App\AttributeTypes\AttributeBase;
 use App\Exceptions\InvalidDataException;
-use Illuminate\Database\Eloquent\Model;
-use Clickbar\Magellan\Data\Geometries\Geometry;
 use App\Traits\CommentTrait;
 use App\Traits\ModerationTrait;
-use Exception;
+use Illuminate\Database\Eloquent\Model;
+use Clickbar\Magellan\Data\Geometries\Geometry;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Searchable\Searchable;
 use Spatie\Searchable\SearchResult;
+use Exception;
 use stdClass;
 
 class AttributeValue extends Model implements Searchable
@@ -69,8 +69,7 @@ class AttributeValue extends Model implements Searchable
         'certainty' => 'integer|between:0,100',
     ];
 
-    public function getActivitylogOptions() : LogOptions
-    {
+    public function getActivitylogOptions(): LogOptions {
         return LogOptions::defaults()
             ->logOnly(['id'])
             ->logFillable()
@@ -85,7 +84,7 @@ class AttributeValue extends Model implements Searchable
         );
     }
 
-    public function getValue() {
+    public function getValue(): mixed {
         return AttributeBase::serializeValue($this);
     }
 
@@ -198,7 +197,7 @@ class AttributeValue extends Model implements Searchable
         return false;
     }
 
-    public static function getValueFromKey($arr) {
+    public static function getValueFromKey($arr): mixed {
         if(!isset($arr)) return null;
 
         if(isset($arr['str_val'])) {
@@ -227,7 +226,7 @@ class AttributeValue extends Model implements Searchable
         }
     }
 
-    public static function getValueById($aid, $cid) {
+    public static function getValueById($aid, $cid): mixed {
         $av = self::where('attribute_id', $aid)
             ->where('entity_id', $cid)->first();
         if(!isset($av)) {
@@ -236,20 +235,20 @@ class AttributeValue extends Model implements Searchable
         return $av->getValue();
     }
 
-    public function patch($values) {
+    public function patch($values): void {
         foreach($values as $k => $v) {
             $this->{$k} = $v;
         }
         $this->save();
     }
 
-    public static function getFormattedKeyValue($datatype, $rawValue) : stdClass {
+    public static function getFormattedKeyValue($datatype, $rawValue): stdClass {
         $class = AttributeBase::getMatchingClass($datatype);
         $keyValue = new stdClass();
         if($class) {
             $keyValue->key = $class::getField();
             $keyValue->val = $class::unserialize($rawValue);
-        } else{
+        } else {
             throw new Exception("No matching attribute class found for datatype {$datatype}.");
         }
 
@@ -259,7 +258,7 @@ class AttributeValue extends Model implements Searchable
     // Does not handle InvalidDataException and AmbiguousValueException in stringToValue method here!
     // Throws InvalidDataException
     // Throws AmbiguousValueException
-    public function setValueFromRaw($strValue, $type = null, $save = false) {
+    public function setValueFromRaw($strValue, $type = null, $save = false): mixed {
         if(!isset($type)) {
             $type = Attribute::find($this->attribute_id)->datatype;
         }
@@ -277,11 +276,11 @@ class AttributeValue extends Model implements Searchable
         return $value;
     }
 
-    public static function getValueColumn($type) {
+    public static function getValueColumn($type): ?string {
         return AttributeBase::getFieldFromType($type);
     }
 
-    public static function generateObject($attributeValues) {
+    public static function generateObject($attributeValues): array {
         $data = [];
         foreach($attributeValues as $attributeValue) {
             $value = $attributeValue->getValue();
@@ -311,7 +310,7 @@ class AttributeValue extends Model implements Searchable
 
     // Throws InvalidDataException
     // Throws AmbiguousValueException
-    public static function stringToValue(string $strValue, string $type) {
+    public static function stringToValue(string $strValue, string $type): mixed {
         $strValue = trim($strValue);
         if($strValue === '') return null;
 

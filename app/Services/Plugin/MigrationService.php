@@ -65,14 +65,13 @@ class MigrationService extends PluginService {
         $this->exec($plugin, true, $operation);
     }
 
-    protected function exec(Plugin $plugin, bool $rollback = false, ?LifecycleOperation $operation = null) {
+    protected function exec(Plugin $plugin, bool $rollback = false, ?LifecycleOperation $operation = null): void {
         //Determine the next batch number
         $nextBatch = PluginMigration::getNextBatchNumber();
         $directory = $this->getMigrationDirectory($plugin);
         $pluginDir = PluginDirectory::fromPlugin($plugin);
         $absoluteDirectory = $pluginDir->getAbsolutePluginPath($directory);
         if(!file_exists($absoluteDirectory) || !is_dir($absoluteDirectory)) {
-
             //Legacy support: If the default migration directory does not exist, we assume there are no migrations to run and return early.
             if($directory === self::LEGACY_MIGRATION_DIRECTORY) {
                 return;
@@ -84,7 +83,7 @@ class MigrationService extends PluginService {
         $migrations = $this->getMissingMigrations($plugin, $rollback);
         foreach($migrations as $migration) {
             $migrationInstance = $this->getMigrationClassName($plugin, $absoluteDirectory, $migration);
-            try{
+            try {
                 call_user_func([$migrationInstance, $rollback ? 'rollback' : 'migrate']);
                 if($rollback) {
                     //Remove the record of the migration
@@ -112,7 +111,7 @@ class MigrationService extends PluginService {
      * @throws \Exception
      * @return string|null
      */
-    public function getManifestMigration(Plugin $plugin): string|null {
+    public function getManifestMigration(Plugin $plugin): ?string {
         $manifest = PluginManifest::fromPlugin($plugin);
         $xmlNodes = $manifest->getTagNodes('migrations');
 
@@ -207,7 +206,7 @@ class MigrationService extends PluginService {
         }
     }
 
-    function resolveDirectoryNamspace(Plugin $plugin, string $migrationDirectory):string {
+    function resolveDirectoryNamspace(Plugin $plugin, string $migrationDirectory): string {
         $relativeMigrationPath = Str::after($migrationDirectory, PluginDirectory::getPathByName($plugin->name));
         $normalizedPath = str_replace('/', '\\', $relativeMigrationPath);
         // Transform the path into a namespace e.g. app/plugins/my-plugin to App\Plugins\MyPlugin
@@ -246,7 +245,7 @@ class MigrationService extends PluginService {
      * @return mixed - LEGACY - This should return an instance of "Illuminate\Database\Migrations\Migration" currently plugins don't comply with that,
      *                 this will be changed in a future version.
      */
-    function getMigrationClassName(Plugin $plugin, string $directory, string $migrationFile) {
+    function getMigrationClassName(Plugin $plugin, string $directory, string $migrationFile): mixed {
         preg_match('/^(\d{4}_\d{2}_\d{2}_\d{6})_(.+)\.php$/', $migrationFile, $matches);
         if(count($matches) != 3) {
             throw new \Exception("Invalid migration file name: $migrationFile");

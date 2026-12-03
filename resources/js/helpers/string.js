@@ -34,6 +34,6 @@ export const kebabToPascal = kebabText => {
 
 export const kebabCase = text => {
     return text.replace(/([a-z])([A-Z])/g, '$1-$2')
-        .replace(/[\s_]+/g, "-")
+        .replace(/[\s_]+/g, '-')
         .toLowerCase();
 };

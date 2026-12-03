@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  * inside the migration table.
  */
 class DetectUnregisteredPluginMigrations extends Migration {
-    private function scanPluginsForExistingMigrationFile(callable $callback) {
+    private function scanPluginsForExistingMigrationFile(callable $callback): void {
         // Read all plugins from plugin directory
         $pluginDirectory = realpath("app/Plugins");
 
@@ -29,7 +29,7 @@ class DetectUnregisteredPluginMigrations extends Migration {
         }
     }
 
-    public function scanMigrationsInPluginDirectory(string $migrationPath, callable $callback) {
+    public function scanMigrationsInPluginDirectory(string $migrationPath, callable $callback): void {
         $migrationFiles = scandir($migrationPath);
         foreach($migrationFiles as $migrationFile) {
             if($migrationFile === '.' || $migrationFile === '..')
@@ -45,7 +45,6 @@ class DetectUnregisteredPluginMigrations extends Migration {
     public function up(): void {
         $this->scanPluginsForExistingMigrationFile(function (string $migrationPath, string $pluginName) {
             $this->scanMigrationsInPluginDirectory($migrationPath, function ($migrationFile) use ($migrationPath, $pluginName) {
-
                 $plugin = DB::table('plugins')->where('name', $pluginName)->first();
                 $migrationExists = DB::table('plugin_service_migrations')->where('migration', $migrationFile)->exists();
 

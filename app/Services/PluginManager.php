@@ -211,12 +211,11 @@ class PluginManager {
     }
 
     public function remove(Plugin $plugin): void {
-
         if(isset($plugin->installed_at)) {
             throw new PluginLifecycleException($plugin, "Cannot remove installed plugin. Uninstall it first!");
         }
         $this->wrapLifecycleEvent("remove", $plugin, function($plugin){
-            $plugin->delete();   
+            $plugin->delete();
         });
         PluginDirectory::fromPlugin($plugin)->remove();
     }
