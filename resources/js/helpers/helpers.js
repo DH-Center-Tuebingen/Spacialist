@@ -306,6 +306,7 @@ export function getEmptyAttributeValue(type) {
         case 'entity':
         case 'epoch':
         case 'timeperiod':
+        case 'address':
             return {};
         case 'float':
         case 'integer':

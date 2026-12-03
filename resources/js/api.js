@@ -803,3 +803,9 @@ export async function searchEntityInTypes(query = '', types = [], page = 1) {
         () => http.get(`search/entity?q=${query}&t=${typeList}&page=${page}`).then(response => response.data)
     );
 }
+
+export async function searchAddress(query = '') {
+    return $httpQueue.add(
+        () => http.get(`search/address?q=${query}`).then(response => response.data)
+    );
+}

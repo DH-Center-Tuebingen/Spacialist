@@ -10,6 +10,8 @@ All notable changes to this project will be documented in this file.
 - Multi move in entity tree
 - Option to set entity attributes as required fields
 - Option to display _Single Choice Dropdowns_ as buttons instead of a dropdown
+- _Address_ Attribute
+- Configurable geocoding api (Nominatim)
 ### Fixed
 - Removed redundant calls to the entity endpoint
 - Metadata tab error on submit (unknown variable)

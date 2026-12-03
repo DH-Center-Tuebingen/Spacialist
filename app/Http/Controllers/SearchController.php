@@ -266,4 +266,22 @@ class SearchController extends Controller {
 
         return response()->json(ThConcept::getChildren($concept->concept_url, false));
     }
+
+    public function searchAddress(Request $request) {
+        $query = urlencode($request->get('q'));
+        if(!isset($query) || $query == '') return response()->json([]);
+
+        $curl = curl_init();
+        $searchConfig = config('services.nominatim');
+        $options = implode('&', $searchConfig['options']);
+        $url = $searchConfig['domain'] . '/' . $searchConfig['search_api'] . '?q=' . $query . '&' . $options;
+        curl_setopt($curl, CURLOPT_URL, $url);
+        curl_setopt($curl, CURLOPT_PORT, $searchConfig['port']);
+        curl_setopt($curl, CURLOPT_HEADER, false);
+        curl_setopt($curl, CURLOPT_HTTPHEADER, ['Content-Type:application/json']);
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+        $results = json_decode(curl_exec($curl));
+        curl_close($curl);
+        return response()->json($results ?? []);
+    }
 }

@@ -93,6 +93,7 @@ Route::middleware('auth:sanctum')->prefix('v1/search')->group(function() {
     Route::get('/label', 'SearchController@searchInThesaurus');
     Route::get('/attribute', 'SearchController@searchInAttributes');
     Route::get('/selection/{id}', 'SearchController@getConceptChildren')->where('id', '[0-9]+');
+    Route::get('/address', 'SearchController@searchAddress');
 });
 
 // EDITOR

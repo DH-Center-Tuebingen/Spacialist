@@ -231,6 +231,16 @@
         :value="state.value"
     />
 
+    <address-attribute
+        v-else-if="data.datatype == 'address'"
+        :ref="el => setRef(el)"
+        :disabled="state.disabled"
+        :name="`attr-${data.id}`"
+        :default-value="state.value"
+        :endpoint="handleAddressSearch"
+        @change="updateDirtyState"
+    />
+
     <system-separator-attribute
         v-else-if="data.datatype == 'system-separator'"
         :name="`attr-${data.id}`"
@@ -276,6 +286,10 @@
         _cloneDeep,
     } from '@/helpers/helpers.js';
 
+    import {
+        searchAddress,
+    } from '@/api.js';
+
     import StringAttr from '@/components/attribute/String.vue';
     import Stringfield from '@/components/attribute/Stringfield.vue';
     import Richtext from '@/components/attribute/Richtext.vue';
@@ -302,6 +316,7 @@
     import SqlAttr from '@/components/attribute/Sql.vue';
     import SystemSeparator from '@/components/attribute/SystemSeparator.vue';
     import DefaultAttr from '@/components/attribute/Default.vue';
+    import Address from '@dh-center-tuebingen/dhc-components/Form/Address';
 
     export default {
         components: {
@@ -331,6 +346,7 @@
             'sql-attribute': SqlAttr,
             'system-separator-attribute': SystemSeparator,
             'default-attribute': DefaultAttr,
+            'address-attribute': Address,
         },
         props: {
             data: {
@@ -380,6 +396,10 @@
 
             // FETCH
 
+            const handleAddressSearch = async (searchQuery, structured) => {
+                return await searchAddress(searchQuery);
+            };
+
             const getValueOrDefault = _ => {
                 if(valueWrapper?.value?.value == null) {
                     return getEmptyAttributeValue(data.value.datatype);
@@ -389,6 +409,7 @@
             };
 
             const attrRef = ref({});
+            const legacyMode = ref(true);
             const state = reactive({
                 type: computed(_ => data.value.datatype),
                 pluginAttributes: computed(_ => systemStore.registeredPluginAttributes),
@@ -401,10 +422,24 @@
 
             const setRef = el => {
                 attrRef.value = el;
-                v.value = attrRef.value?.v;
+                if(attrRef.value?.v) {
+                    v.value = attrRef.value.v;
+                } else if(attrRef.value?.data) {
+                    v.value = {
+                        value: attrRef.value.data,
+                        isValid: attrRef.value?.isValid,
+                        isDirty: attrRef.value?.isDirty,
+                    };
+                    legacyMode.value = false;
+                }
             };
 
             const updateDirtyState = e => {
+                // non-legacy format gets valid/dirty update from component
+                if(!legacyMode.value) {
+                    v.value.isValid = e.valid;
+                    v.value.isDirty = e.dirty;
+                }
                 context.emit('change', {
                     ...e,
                     attribute_id: data.value.id,
@@ -449,7 +484,9 @@
                     state.value = _cloneDeep(getValueOrDefault());
 
                     // if not dirty: resetFieldState to external "initial" value
-                    if(!attrRef.value?.v?.meta?.dirty) {
+                    // attrRef.value.v.meta.dirty = legacy format
+                    // attrRef.value.isDirty = proposed new format
+                    if(!attrRef.value?.v?.meta?.dirty && !attrRef.value?.isDirty) {
                         nextTick(_ => {
                             resetFieldState();
                         });
@@ -472,6 +509,7 @@
                 onSelectionUpdate,
                 getSeparatorTitle,
                 getValueOrDefault,
+                handleAddressSearch,
                 //
                 undirtyField,
                 resetFieldState,

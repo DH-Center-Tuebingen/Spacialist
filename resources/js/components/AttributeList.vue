@@ -20,7 +20,7 @@
             >
                 <div class="d-flex align-items-center gap-2">
                     <div
-                        class="row gx-3 flex-fill overflow-hidden"
+                        class="row gx-3 flex-fill"
                         :class="addModerationStateClasses(element.id)"
                     >
                         <label
@@ -495,7 +495,9 @@
                     if(excludedDatatypes.includes(datatype)) {
                         continue;
                     }
-                    if(!!curr && !!curr.v && curr.v.meta.dirty && curr.v.meta.valid) {
+                    const legacyValidCheck = curr?.v?.meta?.dirty && curr?.v?.meta?.valid;
+                    const validCheck = curr?.v?.isDirty && curr?.v?.isValid;
+                    if(legacyValidCheck || validCheck) {
                         currValue = curr.v.value;
                         if(currValue !== null) {
                             // filter out deleted table rows

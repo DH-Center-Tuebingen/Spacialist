@@ -14,6 +14,13 @@ return [
     |
     */
 
+    'nominatim' => [
+        'domain' => env('NOMINATIM_DOMAIN', 'http://localhost'),
+        'port' => env('NOMINATIM_PORT', '8080'),
+        'search_api' => env('NOMINATIM_SEARCH_API_PATH', 'search'),
+        'options' => env('NOMINATIM_OPTIONS', ['addressdetails=1']),
+    ],
+
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),
