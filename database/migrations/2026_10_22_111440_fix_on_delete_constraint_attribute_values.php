@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('attribute_values', function (Blueprint $table) {
+        Schema::table('attribute_values', function (Blueprint $table) {
             $table->dropForeign(['thesaurus_val']);
 
             $table->foreign('thesaurus_val')->references('concept_url')->on('th_concept')->onDelete('cascade');
@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::create('attribute_values', function (Blueprint $table) {
+        Schema::table('attribute_values', function (Blueprint $table) {
             $table->dropForeign(['thesaurus_val']);
 
             $table->foreign('thesaurus_val')->references('concept_url')->on('th_concept');
