@@ -19,6 +19,7 @@ return [
         'port' => env('NOMINATIM_PORT', '8080'),
         'search_api' => env('NOMINATIM_SEARCH_API_PATH', 'search'),
         'options' => env('NOMINATIM_OPTIONS', ['addressdetails=1']),
+        'api_key' => env('NOMINATIM_APIKEY', ''),
     ],
 
     'mailgun' => [

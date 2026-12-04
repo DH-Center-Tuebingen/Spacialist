@@ -273,12 +273,19 @@ class SearchController extends Controller {
 
         $curl = curl_init();
         $searchConfig = config('services.nominatim');
-        $options = implode('&', $searchConfig['options']);
+        $options = implode('&', explode(',', $searchConfig['options']));
         $url = $searchConfig['domain'] . '/' . $searchConfig['search_api'] . '?q=' . $query . '&' . $options;
+        $headers = [
+            'Content-Type:application/json',
+            'Accept:application/json',
+        ];
+        if(isset($searchConfig['api_key']) && !empty($searchConfig['api_key'])) {
+            $headers[] = 'X-API-Key: ' . $searchConfig['api_key'];
+        }
         curl_setopt($curl, CURLOPT_URL, $url);
         curl_setopt($curl, CURLOPT_PORT, $searchConfig['port']);
         curl_setopt($curl, CURLOPT_HEADER, false);
-        curl_setopt($curl, CURLOPT_HTTPHEADER, ['Content-Type:application/json']);
+        curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
         $results = json_decode(curl_exec($curl));
         curl_close($curl);
