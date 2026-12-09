@@ -31,11 +31,7 @@ class Plugin extends Model {
         'metadata' => 'array',
         'installed_at' => 'datetime',
     ];
-
-    public static function getInstalledPlugins(): Collection {
-        return self::whereNotNull('installed_at')->get();
-    }
-
+    
     public static function isInstalled($name): bool {
         return self::whereNotNull('installed_at')->where('name', $name)->exists();
     }

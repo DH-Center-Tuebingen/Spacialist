@@ -237,7 +237,7 @@ class PluginController extends Controller {
         if($request->query('installed') == 1) {
             $plugins = app(PluginManager::class)->getInstalledPlugins();
         } else if($request->query('uninstalled') == 1) {
-            $plugins = Plugin::whereNull('installed_at')->get();
+            $plugins = app(PluginManager::class)->getUninstalledPlugins();
         } else {
             $plugins = app(PluginManager::class)->getPlugins();
         }

@@ -164,8 +164,14 @@ class PluginManager {
      * @return array
      */
     public function getInstalledPlugins(): array {
-        return array_filter($this->getPlugins(), function ($p) {
+        return array_filter($this->getPlugins(), function($p) {
             return $p['installed_at'] !== null;
+        });
+    }
+
+    public function getUninstalledPlugins(): array {
+        return array_filter($this->getPlugins(), function($p) {
+            return $p['installed_at'] === null;
         });
     }
 
