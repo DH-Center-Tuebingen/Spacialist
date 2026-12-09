@@ -77,9 +77,9 @@ const defaultSlotOptions = {
 };
 const defaultDatatypeOptions = {
     of: null, // id of registered plugin
-    category: 'system',
-    subcategory: 'general',
-    custom_subcategory: false,
+    domain: 'system',
+    category: 'general',
+    custom_category: false,
     custom_label: null,
     label: null,
     key: null,
@@ -315,16 +315,16 @@ export const SpPS = {
         if(!options.key) {
             throw new Error('No key for preference provided!');
         }
+        if(!options.domain) {
+            throw new Error('No domain for preference provided!');
+        }
+        if(options.domain != 'user' && options.domain != 'system') {
+            throw new Error('Invalid domain for preference provided! \'user\' or \'system\' are valid domains.');
+        }
         if(!options.category) {
             throw new Error('No category for preference provided!');
         }
-        if(options.category != 'user' && options.category != 'system') {
-            throw new Error('Invalid category for preference provided! \'user\' or \'system\' are valid categories.');
-        }
-        if(!options.subcategory) {
-            throw new Error('No subcategory for preference provided!');
-        }
-        if(options.custom_subcategory && !options.custom_label) {
+        if(options.custom_category && !options.custom_label) {
             throw new Error('No label for custom preference provided!');
         }
         const mergedOptions = {

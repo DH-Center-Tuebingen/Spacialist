@@ -167,17 +167,17 @@ export const useSystemStore = defineStore('system', {
             // TODOX correctly handle user and system preferences
             const hideConfigs = [];
             configArray.forEach(config => {
-                config.categories.forEach(category => {
-                    if(!this.preferenceConfig[category]) {
-                        this.preferenceConfig[category] = {};
+                config.domains.forEach(domain => {
+                    if(!this.preferenceConfig[domain]) {
+                        this.preferenceConfig[domain] = {};
                     }
-                    if(!this.preferenceConfig[category][config.subcategory]) {
-                        this.preferenceConfig[category][config.subcategory] = {
+                    if(!this.preferenceConfig[domain][config.category]) {
+                        this.preferenceConfig[domain][config.category] = {
                             hide: _ => false,
                             preferences: [],
                         };
                     }
-                    this.preferenceConfig[category][config.subcategory].preferences.push({
+                    this.preferenceConfig[domain][config.category].preferences.push({
                         title: config.title,
                         label: `prefs.${config.label}`,
                         component: config.id,
@@ -186,14 +186,14 @@ export const useSystemStore = defineStore('system', {
                         hideConfigs.push({
                             ...config.isHiding,
                             causer: `prefs.${config.label}`,
-                            category: category,
+                            domain: domain,
                         });
                     }
                 });
             });
             hideConfigs.forEach(hide => {
-                if(hide.type == 'subcategory') {
-                    this.preferenceConfig[hide.category][hide.name].hide = _ => this.systemPreferences[hide.causer] == hide.condition;
+                if(hide.type == 'category') {
+                    this.preferenceConfig[hide.domain][hide.name].hide = _ => this.systemPreferences[hide.causer] == hide.condition;
                 } else {
                     console.error(`The hiding type '${hide.type}' is currently not supported`);
                 }
@@ -311,9 +311,9 @@ export const useSystemStore = defineStore('system', {
             this.registeredPluginAttributes[data.datatype] = data;
         },
         registerPluginPreference(data) {
-            const category = this.registeredPluginPreferences[data.category];
-            if(!category[data.subcategory]) {
-                category[data.subcategory] = {
+            const domain = this.registeredPluginPreferences[data.domain];
+            if(!domain[data.category]) {
+                domain[data.category] = {
                     preferences: [],
                 };
             }
@@ -327,11 +327,11 @@ export const useSystemStore = defineStore('system', {
             if(data.data) {
                 pref.data = data.data;
             }
-            if(data.custom_subcategory) {
-                category[data.subcategory].custom = true;
-                category[data.subcategory].title = data.custom_label;
+            if(data.custom_category) {
+                domain[data.category].custom = true;
+                domain[data.category].title = data.custom_label;
             }
-            category[data.subcategory].preferences.push(pref);
+            domain[data.category].preferences.push(pref);
         },
         setTags(tags) {
             this.tags = tags;

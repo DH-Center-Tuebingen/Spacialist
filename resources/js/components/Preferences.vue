@@ -3,11 +3,11 @@
     <div class="h-100 row">
         <div class="col-2 h-100 border-end">
             <h6 class="fw-bold">
-                {{ t('main.preference.categories.user') }}
+                {{ t('main.preference.domains.user') }}
             </h6>
             <nav class="nav nav-underline flex-column px-2">
                 <router-link
-                    v-for="(cat, k) in state.categories.user"
+                    v-for="(cat, k) in state.domains.user"
                     :key="`user-pref-subcat-${k}`"
                     :to="{ name: 'userpreferences', hash: `#${k}` }"
                     :class="setNavClasses(k, true)"
@@ -16,17 +16,17 @@
                         {{ t(cat.title) }}
                     </span>
                     <span v-else>
-                        {{ t(`main.preference.categories.sub.${k}`) }}
+                        {{ t(`main.preference.domains.category.${k}`) }}
                     </span>
                 </router-link>
             </nav>
             <hr>
             <h6 class="fw-bold">
-                {{ t('main.preference.categories.system') }}
+                {{ t('main.preference.domains.system') }}
             </h6>
             <nav class="nav nav-underline flex-column px-2">
                 <template
-                    v-for="(cat, k) in state.categories.system"
+                    v-for="(cat, k) in state.domains.system"
                     :key="`sys-pref-subcat-${k}`"
                 >
                     <router-link
@@ -38,7 +38,7 @@
                             {{ t(cat.title) }}
                         </span>
                         <span v-else>
-                            {{ t(`main.preference.categories.sub.${k}`) }}
+                            {{ t(`main.preference.domains.category.${k}`) }}
                         </span>
                     </router-link>
                 </template>
@@ -47,7 +47,7 @@
         <div class="col-10 d-flex flex-column h-100 overflow-scroll">
             <h3 class="d-flex flex-row gap-2 align-items-center">
                 {{ t('global.preference', 2) }}
-                <span v-if="state.category == 'system'">
+                <span v-if="state.domain == 'system'">
                     - System
                 </span>
                 <span v-else>
@@ -94,7 +94,7 @@
             </div>
             <alert
                 v-else
-                :message="t('main.preference.categories.is_empty')"
+                :message="t('main.preference.domains.is_empty')"
                 :type="'note'"
                 :noicon="false"
                 class="w-50"
@@ -155,27 +155,27 @@
             const currentRoute = useRoute();
 
             // FUNCTIONS
-            const setCategories = route => {
+            const setDomains = route => {
                 if(route.path.startsWith('/preferences/system')) {
-                    state.category = 'system';
+                    state.domain = 'system';
                 } else {
-                    state.category = 'user';
+                    state.domain = 'user';
                 }
                 if(route.hash) {
-                    state.subcategory = route.hash.substring(1);
+                    state.category = route.hash.substring(1);
                 }
             };
 
-            const setNavClasses = (subcategory, isUser = false) => {
+            const setNavClasses = (category, isUser = false) => {
                 const classes = ['nav-link', 'text-reset', 'py-0', 'px-2'];
-                if(isUser == (state.category == 'user') && state.subcategory == subcategory) {
+                if(isUser == (state.domain == 'user') && state.category == category) {
                     classes.push('active', 'text-muted');
                 }
                 return classes;
             };
 
             const trackChanges = (label, data) => {
-                const c = state.category;
+                const c = state.domain;
                 if(!state.dirtyData[c]) {
                     state.dirtyData[c] = {};
                 }
@@ -231,19 +231,19 @@
             };
 
             const setPluginPreferences = () => {
-                for(let category in state.categories) {
-                    for(let k in state.pluginPreferences[category]) {
-                        const subcategory = state.pluginPreferences[category][k];
-                        if(!state.categories[category][k]) {
-                            state.categories[category][k] = {
-                                preferences: subcategory.preferences.slice(),
+                for(let domain in state.domains) {
+                    for(let k in state.pluginPreferences[domain]) {
+                        const category = state.pluginPreferences[domain][k];
+                        if(!state.domains[domain][k]) {
+                            state.domains[domain][k] = {
+                                preferences: category.preferences.slice(),
                             };
-                            if(subcategory.custom) {
-                                state.categories[category][k].custom = true;
-                                state.categories[category][k].title = subcategory.title;
+                            if(category.custom) {
+                                state.domains[domain][k].custom = true;
+                                state.domains[domain][k].title = category.title;
                             }
                         } else {
-                            state.categories[category][k].preferences = categories[category][k].preferences.concat(subcategory.preferences.slice());
+                            state.domains[domain][k].preferences = domains[domain][k].preferences.concat(category.preferences.slice());
                         }
                     }
                 }
@@ -251,22 +251,22 @@
 
             // DATA
             const state = reactive({
-                category: 'system',
-                subcategory: 'general',
+                domain: 'system',
+                category: 'general',
                 dirtyData: {},
                 hasDirtyData: computed(_ => Object.keys(state.dirtyData).length > 0),
                 systemPreferences: computed(_ => systemStore.systemPreferences),
                 userPreferences: computed(_ => userStore.preferences),
                 preferences: computed(_ => {
-                    if(state.category == 'system') {
+                    if(state.domain == 'system') {
                         return state.systemPreferences;
                     } else {
                         return state.userPreferences;
                     }
                 }),
                 pluginPreferences: computed(_ => systemStore.registeredPluginPreferences),
-                categories: computed(_ => systemStore.preferenceConfig),
-                selectedCategory: computed(_ => state.categories[state.category][state.subcategory]),
+                domains: computed(_ => systemStore.preferenceConfig),
+                selectedCategory: computed(_ => state.domains[state.domain][state.category]),
             });
             const preferencesConfig = {
                 user: {
@@ -376,11 +376,11 @@
                 },
             };
 
-            setCategories(currentRoute);
+            setDomains(currentRoute);
             setPluginPreferences();
 
             watch(currentRoute, (newValue, oldValue) => {
-                setCategories(newValue);
+                setDomains(newValue);
             });
 
             // RETURN

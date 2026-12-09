@@ -36,6 +36,7 @@ class Entity extends Model implements Searchable {
     protected $fillable = [
         'entity_type_id',
         'root_entity_id',
+        'geodata_id', // FIXME
         'name',
         'user_id',
         'rank',
@@ -92,7 +93,8 @@ class Entity extends Model implements Searchable {
             'creator' => $this->creator,
             'editors' => $this->editors,
             'metadata' => $this->metadata,
-            'user' => $this->user,
+            // only return user id, get user data from local user store
+            'user' => $this->user->only('id'),
         ];
     }
 
@@ -489,8 +491,8 @@ class Entity extends Model implements Searchable {
         $sqls = $sqls->get();
     }
 
-    public function getData($aid = null) {
-        $attributes = [];
+    public function getData($aid = null, array $excludes = [], bool $includeModerated = true) {
+        $query = AttributeValue::where('entity_id', $this->id);
         if(isset($aid)) {
             try {
                 Attribute::findOrFail($aid);
@@ -499,17 +501,24 @@ class Entity extends Model implements Searchable {
                     'error' => __('This attribute does not exist'),
                 ], 400);
             }
-            $attributes = AttributeValue::whereHas('attribute')
-                ->where('entity_id', $this->id)
-                ->where('attribute_id', $aid)
-                ->withModerated()
-                ->get();
-        } else {
-            $attributes = AttributeValue::whereHas('attribute')
-                ->where('entity_id', $this->id)
-                ->withModerated()
-                ->get();
+            $query->where('attribute_id', $aid);
         }
+
+        $hasExcludes = isset($excludes) && count($excludes) > 0;
+        if($hasExcludes) {
+            $query->whereHas('attribute', function (Builder $q) use($excludes) {
+                $q->whereNotIn('datatype', $excludes);
+            });
+        } else {
+            $query->whereHas('attribute');
+        }
+
+        if($includeModerated) {
+            $query->withModerated();
+        } else {
+            $query->withoutModerated();
+        }
+        $attributes = $query->get() ?? [];
 
         $data = AttributeValue::generateObject($attributes);
 
@@ -519,20 +528,22 @@ class Entity extends Model implements Searchable {
         // $attributes = $entityType->attributes;
         // info(json_encode($attributes));
 
-        $sqls = EntityAttribute::whereHas('attribute', function (Builder $q) {
-            $q->where('datatype', 'sql');
-        })
-            ->where('entity_type_id', $this->entity_type_id);
-        if(isset($aid)) {
-            $sqls->where('attribute_id', $aid);
-        }
-        $sqls = $sqls->get();
+        if(!$hasExcludes || !in_array('sql', $excludes)) {
+            $sqls = EntityAttribute::whereHas('attribute', function (Builder $q) {
+                $q->where('datatype', 'sql');
+            })
+                ->where('entity_type_id', $this->entity_type_id);
+            if(isset($aid)) {
+                $sqls->where('attribute_id', $aid);
+            }
+            $sqls = $sqls->get();
 
-        foreach($sqls as $sql) {
-            $value = SqlAttribute::execute($sql->attribute->text, $this->id);
-            $data[$sql->attribute_id] = [
-                'value' => $value,
-            ];
+            foreach($sqls as $sql) {
+                $value = SqlAttribute::execute($sql->attribute->text, $this->id);
+                $data[$sql->attribute_id] = [
+                    'value' => $value,
+                ];
+            }
         }
 
        return $data;

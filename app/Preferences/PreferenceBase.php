@@ -7,19 +7,19 @@ abstract class PreferenceBase {
     protected static string $label;
     protected static string $id;
     protected static ?array $isHiding;
-    /** @var list<Category> */
-    protected static array $categories;
-    protected static SubCategory $subCategory;
+    /** @var list<Domain> */
+    protected static array $domains;
+    protected static Category $category;
 
     public static function serialized(): array {
         $serializedData = [
             'title' => static::$title,
             'label' => static::$label,
             'id' => static::$id,
-            'categories' => array_map(function($category) {
-                return $category->value;
-            }, static::$categories),
-            'subcategory' => static::$subCategory->value,
+            'domains' => array_map(function($domain) {
+                return $domain->value;
+            }, static::$domains),
+            'category' => static::$category->value,
         ];
 
         if(static::canHide()) {
@@ -49,15 +49,18 @@ abstract class PreferenceBase {
         return static::canHide() ? static::$isHiding : null;
     }
 
-    public static function getCategories(): array {
-        return static::$categories;
+    public static function getDomains(): array {
+        return static::$domains;
     }
 
-    public static function getSubCategory(): SubCategory {
-        return static::$subCategory;
+    public static function getCategory(): Category {
+        return static::$category;
     }
 
-    public static function hasCategory(PreferenceBase $preference, Category $category): bool {
-        return in_array($category, $preference::$categories, true);
+    public static function hasDomain(PreferenceBase $preference, Domain $domain): bool {
+        return in_array($domain, $preference::$domains, true);
     }
+
+    public abstract static function unserialize(mixed $data) : mixed;
+    public abstract static function serialize(mixed $data) : mixed;
 }

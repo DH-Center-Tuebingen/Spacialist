@@ -823,10 +823,10 @@
                 "set_to_language": "Auf <span class=\"fw-bold\">{lang}</span> stellen",
                 "columns": "Die Summe der Werte der Spalten darf 12 nicht überschreiten."
             },
-            "categories": {
+            "domains": {
                 "user": "Benutzer-Einstellungen",
                 "system": "System-Einstellungen",
-                "sub": {
+                "category": {
                     "general": "Allgemein",
                     "layout": "Layout",
                     "interface": "Benutzer-Interface",

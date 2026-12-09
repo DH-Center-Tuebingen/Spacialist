@@ -3,6 +3,8 @@
 namespace App\Preferences;
 
 enum Category: string {
-    case USER = 'user';
-    case SYSTEM = 'system';
-};
+    case GENERAL = 'general';
+    case LAYOUT = 'layout';
+    case INTERFACE = 'interface';
+    case OPENACCESS = 'openaccess';
+}

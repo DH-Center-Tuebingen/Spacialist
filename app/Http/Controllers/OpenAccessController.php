@@ -10,7 +10,7 @@ use App\EntityType;
 use App\Preference;
 use App\Reference;
 use App\ThConcept;
-use App\User;
+use App\OpenAccessUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -34,27 +34,13 @@ class OpenAccessController extends Controller {
         'entity',
     ];
 
-    private function getValueKey(string $datatype, mixed $attributeValue) : string {
-        switch($datatype) {
-            case 'boolean':
-            case 'double':
-            case 'integer':
-            case 'percentage':
-                return (string) $attributeValue;
-            case 'entity':
-                return $attributeValue['id'];
-            default:
-                return $attributeValue;
-        }
-    }
-
     // GET
     public function getGlobals(Request $request) {
         $locale = App::getLocale();
         $concepts = ThConcept::getMap($locale);
         $preferences = Preference::getPreferences(true);
-        $users = User::withoutTrashed()->orderBy('id')->get();
-        $delUsers = User::onlyTrashed()->orderBy('id')->get();
+        $users = OpenAccessUser::withoutTrashed()->orderBy('id')->get();
+        $delUsers = OpenAccessUser::onlyTrashed()->orderBy('id')->get();
 
         return response()->json([
             'concepts' => $concepts,
@@ -145,11 +131,7 @@ class OpenAccessController extends Controller {
             ->withoutModerated()
             ->get();
 
-        $data = [];
-        foreach($attributes as $a) {
-            $a->value = $a->getValue();
-            $data[$a->attribute_id] = $a;
-        }
+        $data = $entity->getData(null, ['sql'], false);
 
         return response()->json($data);
     }

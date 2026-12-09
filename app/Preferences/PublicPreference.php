@@ -7,11 +7,11 @@ class PublicPreference extends PreferenceBase {
     protected static string $label = 'enable-open-access';
     protected static string $id = 'open-access-preference';
     protected static ?array $isHiding = [
-        'type' => 'subcategory',
-        'name' => SubCategory::OPENACCESS,
+        'type' => 'category',
+        'name' => Category::OPENACCESS,
         'condition' => false,
     ];
-    /** @var list<Category> */
-    protected static array $categories = [Category::SYSTEM];
-    protected static SubCategory $subCategory = SubCategory::GENERAL;
+    /** @var list<Domain> */
+    protected static array $domains = [Domain::SYSTEM];
+    protected static Category $category = Category::GENERAL;
 }
