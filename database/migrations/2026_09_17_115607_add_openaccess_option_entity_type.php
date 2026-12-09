@@ -12,14 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        activity()->disableLogging();
-
         Schema::table('entity_types', function (Blueprint $table) {
             $table->boolean('in_open_access')->default(true);
             $table->jsonb('metadata')->nullable();
         });
-
-        activity()->enableLogging();
     }
 
     /**
@@ -27,13 +23,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        activity()->disableLogging();
-
         Schema::table('entity_types', function (Blueprint $table) {
             $table->dropColumn('in_open_access');
             $table->dropColumn('metadata');
         });
-
-        activity()->enableLogging();
     }
 };

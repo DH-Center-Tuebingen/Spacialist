@@ -9,4 +9,16 @@ class PasswordResetPreference extends PreferenceBase {
     /** @var list<Domain> */
     protected static array $domains = [Domain::SYSTEM];
     protected static Category $category = Category::GENERAL;
+
+    public static function unserialize(mixed $data): mixed {
+        $decoded = json_decode($data);
+        return $decoded->use;
+    }
+
+    public static function serialize(mixed $data): mixed {
+        $toEncode = [
+            'use' => $data,
+        ];
+        return json_encode($toEncode);
+    }
 }

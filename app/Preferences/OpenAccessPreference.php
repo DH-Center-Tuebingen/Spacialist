@@ -2,8 +2,10 @@
 
 namespace App\Preferences;
 
-class PublicPreference extends PreferenceBase {
-    protected static string $title = 'main.preference.key.project.public';
+use App\Preferences\Types\BooleanPreference;
+
+class OpenAccessPreference extends BooleanPreference {
+    protected static string $title = 'main.preference.key.project.open_access';
     protected static string $label = 'enable-open-access';
     protected static string $id = 'open-access-preference';
     protected static ?array $isHiding = [

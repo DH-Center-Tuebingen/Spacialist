@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider {
             $preferences = Preference::all();
             $preferenceValues = [];
             foreach($preferences as $p) {
-                $preferenceValues[$p->label] = Preference::decodePreference($p->label, json_decode($p->default_value));
+                $preferenceValues[$p->label] = Preference::decodePreference($p->label, $p->default_value);
             }
 
             $view->with('p', $preferenceValues);

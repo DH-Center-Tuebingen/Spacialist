@@ -29,16 +29,16 @@
                 </a>
             </small>
         </h4>
-        <p
+        <div
             v-if="state.prefLoaded"
             v-show="state.showDescription"
-            class="mb-0 overflow-hidden"
+            class="overflow-hidden"
         >
             <Markdown
                 :data="markdownContent"
                 :readonly="true"
             />
-        </p>
+        </div>
     </div>
 </template>
 

@@ -2,6 +2,8 @@
 
 namespace App\Preferences;
 
+use App\Preference;
+
 abstract class PreferenceBase {
     protected static string $title;
     protected static string $label;
@@ -61,6 +63,18 @@ abstract class PreferenceBase {
         return in_array($domain, $preference::$domains, true);
     }
 
-    public abstract static function unserialize(mixed $data) : mixed;
-    public abstract static function serialize(mixed $data) : mixed;
+    public static function getData(Domain $domain = Domain::SYSTEM): mixed {
+        $col = 'default_value';
+        if($domain == Domain::USER) {
+            $col = 'value';
+        }
+        $data = Preference::where('label', 'prefs.' . static::$label)
+            ->value($col);
+
+        return static::unserialize($data);
+    }
+
+    public abstract static function unserialize(mixed $data): mixed;
+
+    public abstract static function serialize(mixed $data): mixed;
 }

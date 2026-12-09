@@ -10,10 +10,7 @@ return new class extends Migration
      *
      * @return void
      */
-    public function up()
-    {
-        activity()->disableLogging();
-
+    public function up() {
         // Add Color Preference
         $label = 'prefs.enable-open-access';
         $value = ['enable' => false];
@@ -31,8 +28,6 @@ return new class extends Migration
         unset($maintainerValue['public']);
         $projectMaintainer->default_value = json_encode($maintainerValue);
         $projectMaintainer->saveQuietly();
-
-        activity()->enableLogging();
     }
 
     /**
@@ -40,10 +35,7 @@ return new class extends Migration
      *
      * @return void
      */
-    public function down()
-    {
-        activity()->disableLogging();
-
+    public function down() {
         $preference = Preference::where('label', 'prefs.enable-open-access')->first();
         $projectMaintainer = Preference::where('label', 'prefs.project-maintainer')->first();
         $maintainerValue = json_decode($projectMaintainer->default_value, true);
@@ -51,7 +43,5 @@ return new class extends Migration
         $projectMaintainer->default_value = json_encode($maintainerValue);
         $projectMaintainer->saveQuietly();
         $preference->delete();
-
-        activity()->enableLogging();
     }
 };

@@ -9,4 +9,16 @@ class ShowTooltipsPreference extends PreferenceBase {
     /** @var list<Domain> */
     protected static array $domains = [Domain::USER, Domain::SYSTEM];
     protected static Category $category = Category::INTERFACE;
+
+    public static function unserialize(mixed $data): mixed {
+        $decoded = json_decode($data);
+        return sp_parse_boolean($decoded->show);
+    }
+
+    public static function serialize(mixed $data): mixed {
+        $toEncode = [
+            'show' => $data,
+        ];
+        return json_encode($toEncode);
+    }
 }

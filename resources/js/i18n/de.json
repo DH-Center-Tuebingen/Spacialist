@@ -830,7 +830,7 @@
                     "general": "Allgemein",
                     "layout": "Layout",
                     "interface": "Benutzer-Interface",
-                    "openaccess": "Freier Zugang (Open Access)"
+                    "openaccess": "Öffentlicher Zugang (Open Access)"
                 },
                 "is_empty": "Keine Einstellungen in dieser Kategorie"
             },
@@ -857,7 +857,7 @@
                 "project": {
                     "name": "Projektname",
                     "maintainer": "Verantwortlicher",
-                    "public": "Öffentlich verfügbar"
+                    "open_access": "Öffentlich verfügbar"
                 },
                 "map": {
                     "projection": "Kartenprojektion",

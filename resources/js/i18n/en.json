@@ -857,7 +857,7 @@
                 "project": {
                     "name": "Projectname",
                     "maintainer": "Maintainer",
-                    "public": "Public accessible"
+                    "open_access": "Public accessible"
                 },
                 "map": {
                     "projection": "Map Projection",

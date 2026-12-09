@@ -899,13 +899,18 @@ export const useEntityStore = defineStore('entity', {
         async setEntityTypeFile(id, file) {
             const entityType = this.getEntityType(id);
             const filepath = await apiSetEntityTypeFile(id, file);
+            if(!entityType.metadata) {
+                entityType.metadata = {};
+            }
             entityType.metadata.image = filepath;
             return filepath;
         },
         async deleteEntityTypeFile(id) {
             await apiDeleteEntityTypeFile(id);
             const entityType = this.getEntityType(id);
-            delete entityType.metadata.image;
+            if(entityType.metadata.image) {
+                delete entityType.metadata.image;
+            }
         },
         async updateDependency(entityTypeId, attributeId, dependency) {
             return updateAttributeDependency(entityTypeId, attributeId, dependency).then(response => {
