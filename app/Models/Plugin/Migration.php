@@ -2,8 +2,6 @@
 
 namespace App\Models\Plugin;
 
-use Illuminate\Database\Eloquent\Model;
-
 /**
  * For normal migrations Laravel is using the migrations table to track which migrations have been run.
  * However, since plugins can be installed and uninstalled at any time, we need a separate table to track
@@ -12,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  * This is necesarry to ensure when a plugin is updated, what migrations have already been run and what
  * still need to be run.
  */
-class Migration extends Model {
+class Migration extends PluginServiceModel {
     protected $table = 'plugin_service_migrations';
 
     protected $fillable = [
@@ -24,4 +22,5 @@ class Migration extends Model {
     public static function getNextBatchNumber(): int {
         return static::max('batch') + 1;
     }
+
 }

@@ -2,11 +2,7 @@
 
 namespace App\Models\Plugin;
 
-use App\Plugin;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class AccessPoint extends Model {
+class AccessPoint extends PluginServiceModel {
     protected $table = 'plugin_service_access_points';
 
     protected $fillable = [
@@ -15,11 +11,4 @@ class AccessPoint extends Model {
         'label',
         'identifier',
     ];
-
-    /**
-     * The plugin this hook belongs to.
-     */
-    public function plugin(): BelongsTo {
-        return $this->belongsTo(Plugin::class, 'plugin_id');
-    }
 }

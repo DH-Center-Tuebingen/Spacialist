@@ -2,9 +2,7 @@
 
 namespace App\Models\Plugin;
 
-use Illuminate\Database\Eloquent\Model;
-
-class Scope extends Model {
+class Scope extends PluginServiceModel {
     protected $table = 'plugin_service_scopes';
 
     protected $fillable = [
