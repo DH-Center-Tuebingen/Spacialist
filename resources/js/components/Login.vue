@@ -187,7 +187,6 @@
                     state,
                     login,
                     getValidClass,
-                    userStore,
                 };
             },
         }
