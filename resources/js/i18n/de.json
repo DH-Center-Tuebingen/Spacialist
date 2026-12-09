@@ -885,6 +885,10 @@
                 "changelog_title": "Erweiterung"
             },
             "toasts": {
+                "upload": {
+                    "title": "Plugin Hochladen",
+                    "message": "Plugin konnte nicht hochgeladen werden: {reason}"
+                },
                 "update": {
                     "title": "Erweiterung aktualisiert",
                     "message": "Die Erweiterung {name} wurde erfolgreich auf Version {v} aktualisiert (von Version {vo})."

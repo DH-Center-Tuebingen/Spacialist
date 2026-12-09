@@ -1,8 +1,5 @@
 <template>
-    <div
-        class="sp-plugins d-flex flex-column h-100 row flex-nowrap"
-        ref="root"
-    >
+    <div class="sp-plugins d-flex flex-column h-100 row flex-nowrap">
         <header class="mb-2">
             <h4>
                 {{ t('main.plugins.title', 2) }}
@@ -96,10 +93,10 @@
     } from '@/helpers/helpers.js';
 
     import { useLoad } from '@/composables/load.js';
-    import { useBootstrapDropdownZAdjust } from '@/composables/bootstrap-dropdown-z-adjust.js';
 
     import Plugin from './plugins/Plugin.vue';
     import LoadingContainer from './structure/LoadingContainer.vue';
+    import { toastError } from '@/plugins/toast';
 
     export default {
         components: {
@@ -110,12 +107,6 @@
             const { t } = useI18n();
             const pluginStore = usePluginStore();
             const { execAsync, error, loading } = useLoad();
-            const root = useTemplateRef('root');
-
-            // When the Plugins are shown in more than 1 column, the dropdown
-            // is obscured by the next row, so we need to adjust the zIndex of
-            // the dropdown card when the dropdpwn opens.
-            const { updateAllDropdowns } = useBootstrapDropdownZAdjust(root);
 
             onMounted(() => {
                 // Ensure plugins are loaded
@@ -137,25 +128,18 @@
                 }
             };
             const uploadZip = async (file, component) => {
-                const result = await execAsync(async () => pluginStore.upload(file.file));
-                // Currently we must reload the page when the plugin is
-                // updated, to remove the old script from the browser and
-                // that the new script can run without collisions.
-                // TODO: This should be improved with a more sophisticated frontend
-                // system in a future release.
-                // if(result && result.updated) {
-                //     const label = t('main.plugins.toasts.update.message', {
-                //         name: getPluginTitle(plugin),
-                //         vo: vo,
-                //         v: plugin.version,
-                //     });
-                //     const title = t('main.plugins.toasts.update.title');
-                //     toast.$toast(label, title, {
-                //         channel: 'success',
-                //         duration: 3000,
-                //     });
-                //     setTimeout(() => window.location.reload(), 3000)
-                // }
+                try {
+                    await execAsync(async () => pluginStore.upload(file.file));
+
+                    // Old script files are cached inside the browser
+                    // We have no control over that.
+                    // So we need a reload to unload the old file and load the new file.
+                    reload();
+
+                } catch(e) {
+                    toastError(t("main.plugins.toasts.upload.message", { reason: e?.message ?? e }), t("main.plugins.toasts.upload.title"))
+                }
+
             };
 
             const uploadButton = ref(null);

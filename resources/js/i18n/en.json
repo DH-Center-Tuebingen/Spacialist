@@ -885,6 +885,10 @@
                 "changelog_title": "Plugin"
             },
             "toasts": {
+                "upload": {
+                  "title": "Plugin Upload",
+                  "message": "Plugin could not be uploaded: {reason}"  
+                },
                 "update": {
                     "title": "Plugin updated",
                     "message": "Plugin {name} successfully updated to version {v} (from version {vo})."

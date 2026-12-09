@@ -112,3 +112,12 @@ export function useToast() {
 
     return toast;
 }
+
+export function toastError(message) {
+    const toast = useToast()
+
+    toast.$toast(message, '', {
+        channel: 'danger',
+        simple: true,
+    });
+}
