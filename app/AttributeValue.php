@@ -264,7 +264,7 @@ class AttributeValue extends Model implements Searchable
         }
         $col = self::getValueColumn($type);
 
-        if(!isset($col)) return;
+        if(!isset($col)) return null;
 
         $value = self::stringToValue($strValue, $type);
         $this->{$col} = $value;
