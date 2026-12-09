@@ -13,29 +13,27 @@ use Illuminate\Support\Facades\DB;
 class DetectUnregisteredPluginMigrations extends Migration {
     private function scanPluginsForExistingMigrationFile(callable $callback): void {
         // Read all plugins from plugin directory
-        $pluginDirectory = realpath("app/Plugins");
+        $pluginDirectory = realpath(base_path('app/Plugins'));
 
-        if($pluginDirectory && is_dir($pluginDirectory)) {
-            foreach(scandir($pluginDirectory) as $pluginDirName) {
-                if($pluginDirName === '.' || $pluginDirName === '..')
-                    continue;
-                if(is_dir($pluginDirectory . DIRECTORY_SEPARATOR . $pluginDirName)) {
-                    $migrationPath = $pluginDirectory . DIRECTORY_SEPARATOR . $pluginDirName . DIRECTORY_SEPARATOR . 'Migration';
-                    if(is_dir($migrationPath)) {
-                        $callback($migrationPath, $pluginDirName);
-                    }
+        if($pluginDirectory) {
+            $pluginDirectories = glob($pluginDirectory . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: [];
+
+            foreach($pluginDirectories as $pluginPath) {
+                $pluginDirName = basename($pluginPath);
+                $migrationPath = $pluginPath . DIRECTORY_SEPARATOR . 'Migration';
+
+                if(is_dir($migrationPath)) {
+                    $callback($migrationPath, $pluginDirName);
                 }
             }
         }
     }
 
     public function scanMigrationsInPluginDirectory(string $migrationPath, callable $callback): void {
-        $migrationFiles = scandir($migrationPath);
-        foreach($migrationFiles as $migrationFile) {
-            if($migrationFile === '.' || $migrationFile === '..')
-                continue;
+        $migrationFiles = glob($migrationPath . DIRECTORY_SEPARATOR . '*.php') ?: [];
 
-            $callback($migrationFile);
+        foreach($migrationFiles as $migrationFile) {
+            $callback(basename($migrationFile));
         }
     }
 
