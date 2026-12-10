@@ -51,7 +51,7 @@ class AttributeRegistry {
                     info("Attribute class '{$AttributeNamespace}' does not exist.");
                     continue;
                 }
-                
+
                 if(!is_subclass_of($AttributeNamespace, AttributeBase::class)) {
                     info("Attribute class '{$AttributeNamespace}' is not a subclass of AttributeBase.");
                     continue;
@@ -62,7 +62,7 @@ class AttributeRegistry {
         }
     }
 
-    public static function getTypes(bool $serialized = false, array $filters = []): array {
+    public static function getTypes(bool $asArray = false, array $filters = []): array {
         self::reset();
         self::registerCoreTypes();
         self::registerPluginTypes();
@@ -87,9 +87,9 @@ class AttributeRegistry {
             $types = self::$types;
         }
 
-        if($serialized) {
+        if($asArray) {
             return array_values(array_map(function(array $typeDef) {
-                $data = $typeDef['class']::serialized();
+                $data = $typeDef['class']::toArray();
                 if(array_key_exists('plugin', $typeDef) && isset($typeDef['plugin'])) {
                     $data['plugin'] = $typeDef['plugin'];
                     $data['label'] = $typeDef['class']::getLabel();

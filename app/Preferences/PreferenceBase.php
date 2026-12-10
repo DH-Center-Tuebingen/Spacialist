@@ -13,8 +13,8 @@ abstract class PreferenceBase {
     protected static array $domains;
     protected static Category $category;
 
-    public static function serialized(): array {
-        $serializedData = [
+    public static function toArray(): array {
+        $arrayData = [
             'title' => static::$title,
             'label' => static::$label,
             'id' => static::$id,
@@ -25,10 +25,10 @@ abstract class PreferenceBase {
         ];
 
         if(static::canHide()) {
-            $serializedData['isHiding'] = static::$isHiding;
+            $arrayData['isHiding'] = static::$isHiding;
         }
 
-        return $serializedData;
+        return $arrayData;
     }
 
     public static function getType(): string {
@@ -71,10 +71,10 @@ abstract class PreferenceBase {
         $data = Preference::where('label', 'prefs.' . static::$label)
             ->value($col);
 
-        return static::unserialize($data);
+        return static::decode($data);
     }
 
-    public abstract static function unserialize(mixed $data): mixed;
+    public abstract static function decode(mixed $data): mixed;
 
-    public abstract static function serialize(mixed $data): mixed;
+    public abstract static function encode(mixed $data): mixed;
 }

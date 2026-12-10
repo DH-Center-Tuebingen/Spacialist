@@ -19,7 +19,7 @@ abstract class AttributeBase
     protected static bool $inTable;
     protected static bool $hasSelection;
 
-    public static function serialized() : array {
+    public static function toArray() : array {
         return [
             'datatype' => static::$type,
             'in_table' => static::$inTable,

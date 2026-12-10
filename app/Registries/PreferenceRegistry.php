@@ -39,15 +39,15 @@ class PreferenceRegistry {
     // TODO
     private static function registerPluginPreferences(): void {}
 
-    public static function getTypes(bool $serialized = false, bool $userOnly = false): array {
+    public static function getTypes(bool $asArray = false, bool $userOnly = false): array {
         self::reset();
         self::registerCorePreferences();
         self::registerPluginPreferences();
         $preferences = self::$preferences;
 
-        if($serialized) {
+        if($asArray) {
             return array_values(array_map(function(array $typeDef) {
-                return $typeDef['class']::serialized();
+                return $typeDef['class']::toArray();
             }, $preferences));
         } else {
             return $preferences;

@@ -10,11 +10,11 @@ class MaintainerPreference extends PreferenceBase {
     protected static array $domains = [Domain::SYSTEM];
     protected static Category $category = Category::OPENACCESS;
 
-    public static function unserialize(mixed $data): mixed {
+    public static function decode(mixed $data): mixed {
         return json_decode($data);
     }
 
-    public static function serialize(mixed $data): mixed {
+    public static function encode(mixed $data): mixed {
         return json_encode($data);
     }
 }

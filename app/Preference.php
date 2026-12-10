@@ -60,7 +60,7 @@ class Preference extends Model
         info($label);
         $preference = PreferenceRegistry::getByLabel($label);
         if($preference === false) return $value;
-        return $preference->unserialize($value);
+        return $preference->decode($value);
 
         // TODO add to map plugin
         // switch($label) {
@@ -79,7 +79,7 @@ class Preference extends Model
     public static function encodePreference($label, $value) {
         $preference = PreferenceRegistry::getByLabel($label);
         if($preference === false) return $value;
-        return $preference->serialize($value);
+        return $preference->encode($value);
     }
 
     private static function decodePreferences($prefs, $simple = false) {

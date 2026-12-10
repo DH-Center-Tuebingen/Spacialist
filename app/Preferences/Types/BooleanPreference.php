@@ -10,12 +10,12 @@ class BooleanPreference extends PreferenceBase {
         return self::getData($domain);
     }
 
-    public static function unserialize(mixed $data): mixed {
+    public static function decode(mixed $data): mixed {
         $decoded = json_decode($data);
         return sp_parse_boolean($decoded->enable);
     }
 
-    public static function serialize(mixed $data): mixed {
+    public static function encode(mixed $data): mixed {
         $toEncode = [
             'enable' => $data,
         ];
