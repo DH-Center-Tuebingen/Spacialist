@@ -17,8 +17,12 @@
                         :alt="`${translateConcept(entityType.thesaurus_url)} Image missing`"
                     >
                     <div
-                        class="card-body bg-white bg-opacity-75 p-2"
-                        :class="{'rounded-4': !entityType?.metadata?.image, 'rounded-bottom-4 position-absolute bottom-0 start-0 w-100': entityType?.metadata?.image}"
+                        v-else
+                        class="w-100 h-100 rounded-4"
+                        :style="`background-color: ${entityType.color};`"
+                    />
+                    <div
+                        class="card-body bg-white bg-opacity-75 p-2 position-absolute bottom-0 start-0 w-100 rounded-bottom-4"
                     >
                         <h5 class="card-title d-flex align-items-center justify-content-between">
                             <span>
