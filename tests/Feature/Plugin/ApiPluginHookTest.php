@@ -9,7 +9,7 @@ use Tests\Support\Plugin\Generator as PluginGenerator;
 class ApiPluginHookTest extends PluginTestCase {
     function testHookInteraction() {
         PluginGenerator::with(
-            [HookTemplate::getBasic()->generate()],
+            [HookTemplate::getBasic()->constructManifest()],
             function () {
                 $response = $this->userRequest()->get('/api/v1/version');
 
@@ -27,7 +27,7 @@ class ApiPluginHookTest extends PluginTestCase {
                 HookTemplate::getBasic()
                 ->addFooHook()
                 ->addBooHook()
-                ->generate(),
+                ->constructManifest(),
             ],
             function () {
                 $response = $this->userRequest()->get('/api/v1/version');
@@ -48,7 +48,7 @@ class ApiPluginHookTest extends PluginTestCase {
                 HookTemplate::getBasic()
                     ->addBooHook(on: "api/v1/version")
                     ->addFooHook(on: "api/v1/pre")
-                    ->generate(),
+                    ->constructManifest(),
             ],
             function () {
                 $boo = $this->userRequest()->get('/api/v1/version');
@@ -77,7 +77,7 @@ class ApiPluginHookTest extends PluginTestCase {
                 version: "1.0.0"
             )
                 ->addBasic('hook-order', 'HookOrderFirst')
-                ->generate(),
+                ->constructManifest(),
 
             HookTemplate::createFrom(
                 name: "HookOrderSecond",
@@ -85,7 +85,7 @@ class ApiPluginHookTest extends PluginTestCase {
                 version: "1.0.0"
             )
                 ->addBasic('hook-order', 'HookOrderSecond')
-                ->generate()
+                ->constructManifest()
         ]);
 
         $generator->use(function () {
@@ -107,7 +107,7 @@ class ApiPluginHookTest extends PluginTestCase {
                 version: "1.0.0"
             )
                 ->addBasic('hook-order', 'HookOrderFirst', order: 2)
-                ->generate(),
+                ->constructManifest(),
 
             HookTemplate::createFrom(
                 name: "HookOrderSecond",
@@ -115,7 +115,7 @@ class ApiPluginHookTest extends PluginTestCase {
                 version: "1.0.0"
             )
                 ->addBasic('hook-order', 'HookOrderSecond', order: 1)
-                ->generate()
+                ->constructManifest()
         ]);
 
         $generator->use(function () {

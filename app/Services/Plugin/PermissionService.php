@@ -11,8 +11,23 @@ use Illuminate\Support\Facades\File;
 
 /**
  * Service for managing user permissions.
- * Permissions are defined inside the "App/permissions.json" in the plugin directory.
+ *
+ * Permissions need to be registered inside the 'plugin.xml'.
+ * Currently permissions will be read from the legacy permissions location `App/permissions.json`
+ * even when not specified in the `plugin.xml` but this will be removed in a future version.
+ *
+ * Permissions can be defined without a src attribute to use the default path `App/permissions.json`.
+ *
+ * [SO - Opinion] As the `plugin.xml` is the central configuration file for plugin features, I recommend to always document the src path in the xml, even when the default is used.
+ *
+ *
+ *
+ * ```xml
+ * <permissions src="path/to/permissions.json" />
+ * ```
+ *
  * The permissions.json file should have the following structure:
+ *
  * ```json
  * {
  *   "permission_group_1": [
@@ -30,6 +45,12 @@ use Illuminate\Support\Facades\File;
  * ```
  */
 class PermissionService extends PluginService {
+
+    public const XML_TAG = "permissions";
+    public const DEFAULT_PERMISSIONS_FILE = "App/permissions.json";
+
+    public const LEGACY_PERMISSIONS_FILE = self::DEFAULT_PERMISSIONS_FILE;
+
     private array $existingPermissions = [];
 
     public function install(Plugin $plugin, PluginManifest $manifest): void {
@@ -46,8 +67,8 @@ class PermissionService extends PluginService {
     //     // $this->removePermissions($plugin);
     // }
 
-    public function onRemove(Plugin $plugin, PluginManifest $manifest): void {
-        $this->removePermissions($plugin);
+    public function remove(Plugin $plugin, PluginManifest $manifest): void {
+        $this->removePermissions($plugin, $manifest);
     }
 
     public function onBeforeUpdate(Plugin $plugin, PluginManifest $manifest): void {
@@ -117,7 +138,7 @@ class PermissionService extends PluginService {
      * @return Permission - Returns an unsaved Permission model instance
      */
     private function createPermission(string $group, array $permission, string $guardName = 'web'): Permission {
-        if(!isset ($permission['name'])) {
+        if(!isset($permission['name'])) {
             throw new Exception("Permission definition is missing 'name' key for group '{$group}'.");
         }
         $permissionModel = new Permission();
@@ -142,22 +163,30 @@ class PermissionService extends PluginService {
     }
 
     public function getPermissions(Plugin $plugin, PluginManifest $manifest): mixed {
+        $permissions = [];
         $pluginPermissionPath = null;
-        $nodes = $manifest->getTagNodes("permissions");
+        $isDeprecated = false;
+        $relativePath = "-";
+        $nodes = $manifest->getTagNodes(self::XML_TAG);
         if(count($nodes) > 0) {
-            $relativePath = $nodes[0]["attributes"]["src"] ?? null;
-            if($relativePath != null) {
-                $pluginDirectory = PluginDirectory::fromPlugin($plugin);
-                $pluginPermissionPath = $pluginDirectory->getAbsolutePluginPath($relativePath);
-            }
+            $relativePath = $nodes[0]["attributes"]["src"] ?? self::DEFAULT_PERMISSIONS_FILE;
         } else {
-            $pluginDirectory = PluginDirectory::fromPlugin($plugin);
-            $pluginPermissionPath = $pluginDirectory->getAbsolutePluginPath('App/permissions.json');
+            // Legacy: Permissions will be loaded even when not specified in plugin.xml. This should not be allowed and
+            // will be removed in future versions.
+            $relativePath = self::LEGACY_PERMISSIONS_FILE;
+            $isDeprecated = true;
         }
 
+        $pluginDirectory = PluginDirectory::fromPlugin($plugin);
+        $pluginPermissionPath = $pluginDirectory->getAbsolutePluginPath($relativePath);
         if(!File::isFile($pluginPermissionPath)) {
-            return [];
+            if(!$isDeprecated) {
+                throw new Exception("Permission file was declared in manifest, but file doesn't exist in Plugin {$plugin->name}: {$relativePath}");
+            } else {
+                return [];
+            }
         }
+
         $permissions = json_decode(file_get_contents($pluginPermissionPath), true);
         return $permissions;
     }

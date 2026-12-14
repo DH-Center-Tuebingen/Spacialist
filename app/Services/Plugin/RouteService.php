@@ -13,17 +13,25 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * Specifies routes defined by the plugin. The routes file will be loaded and registered with the application.
- *
- * WARNING: When no route is specified in the manifest, the deprecated routes at 'routes/api.php' will be evaluated, this will be removed in a future version.
+ * If middleware is not defined it defaults to 'api'.
+ * If src is not defined, it always defaults to 'routes/api.php'
+ * 
+ * LEGACY: When no route is specified in the manifest, the default routes at 'routes/api.php' will be evaluated, this will be removed in a future version.
+ * 
+ * [SO - Opinion] As the `plugin.xml` is the central configuration file for plugin features, I recommend to always document the src path in the xml, even when the default is used. 
+ * 
  *
  * ```xml
- * <routes src="/lib/App/routes.php" middleware="api" />
+ * <routes src="/app/routes.php" middleware="api" />
  * ```
  */
 class RouteService extends PluginService {
     use BootstrapCache;
 
-    const DEPRECATED_DEFAULT_ROUTES = 'routes/api.php';
+    const XML_TAG = "routes";
+    const DEFAULT_ROUTE_FILE = 'routes/api.php';
+    
+    const LEGACY_DEFAULT_ROUTES = self::DEFAULT_ROUTE_FILE;
 
     protected function getCacheName(): string {
         return 'plugin-routes';
@@ -36,25 +44,24 @@ class RouteService extends PluginService {
     public function install(Plugin $plugin, PluginManifest $manifest): void {
         $pluginDirectory = PluginDirectory::fromPlugin($plugin);
         $routesNode = $manifest->getTagNodes('routes');
+        info(json_encode($routesNode, JSON_PRETTY_PRINT));
         $middleware = 'api';
         if(empty($routesNode)) {
             $src = $this->findDeprecatedDefaultRoutes($plugin, $pluginDirectory);
+            // When no deprecated route is set, return.
+            if(!$src){
+                return;
+            }
         } else if(count($routesNode) > 1) {
-            PluginLog::for($plugin)->warning("Multiple routes tags found. Please ensure your plugin manifest contains only one routes tag.");
-            return;
+            throw new Exception("Multiple routes tags found for Plugin '{$plugin->name}'");
         } else {
             $node = $routesNode[0];
             if(!isset($node['attributes']) || !isset($node['attributes']["src"])) {
                 PluginLog::for($plugin)->warning("Routes tag found but 'src' attribute is missing. Please ensure your plugin manifest is correctly formatted.");
                 return;
             }
-            $src = $node['attributes']["src"];
+            $src = $node['attributes']["src"] ?? self::DEFAULT_ROUTE_FILE;
             $middleware = $node['attributes']["middleware"] ?? 'api';
-        }
-
-        // Plugins does not need a routes file.
-        if($src === null) {
-            return;
         }
 
         $absolutePath = PluginDirectory::fromPlugin($plugin)->getAbsolutePluginPath($src);
@@ -74,11 +81,11 @@ class RouteService extends PluginService {
 
     public function findDeprecatedDefaultRoutes(Plugin $plugin, PluginDirectory $pluginDirectory): ?string {
         $pluginDir = PluginDirectory::fromPlugin($plugin);
-        $absoluteFilePath = $pluginDir->getAbsolutePluginPath(self::DEPRECATED_DEFAULT_ROUTES);
+        $absoluteFilePath = $pluginDir->getAbsolutePluginPath(self::LEGACY_DEFAULT_ROUTES);
 
         if(file_exists($absoluteFilePath)) {
             PluginLog::for($plugin)->warning("Deprecated default routes found. Please update your plugin to use the new route registration method.");
-            return self::DEPRECATED_DEFAULT_ROUTES;
+            return self::LEGACY_DEFAULT_ROUTES;
         } else {
             return null;
         }

@@ -2,34 +2,39 @@
 
 namespace Tests\Feature\Plugin;
 
+use App\Services\Plugin\PermissionService;
 use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Facades\DB;
+use Tests\PluginWithDefaultsTestCase;
 use Tests\Support\Plugin\Generator as PluginGenerator;
 use Tests\Support\Plugin\Template as PluginTemplate;
-use Tests\PluginTestCase;
 
-class ApiPluginPermissionTest extends PluginTestCase {
+class ApiPluginPermissionTest extends PluginWithDefaultsTestCase {
+
     private const PLUGIN_NAME = 'PermissionPlugin';
     private const PLUGIN_UUID = '00000000-0000-0000-0000-000000000005';
 
     private ?PluginGenerator $generator = null;
 
-    static function defaultPermissionTemplate(?array $permissions = null, ?string $customSrc = null): PluginTemplate {
+    protected string $filePath = "Custom/permissions.json";
+
+    protected function createDefaultTemplate(): PluginTemplate {
         $template = new PluginTemplate(
-            name: static::PLUGIN_NAME,
-            uuid: static::PLUGIN_UUID,
+            name: self::PLUGIN_NAME,
+            uuid: self::PLUGIN_UUID,
             version: "1.0.0"
         );
-        $template->addBasic();
+        return $template->addBasic()
+            ->addXml("permissions", null, [['src' => $this->filePath]])
+            ->constructManifest();
+    }
 
+    protected function createTemplate(?array $permissions = null): PluginTemplate {
+        $template = $this->createDefaultTemplate();
         if($permissions !== null) {
-            $path = $customSrc ?? 'App/permissions.json';
-            $template->addFile($path, json_encode($permissions));
-
-            if($customSrc !== null) {
-                $template->addXml("permissions", null, [['src' => $customSrc]]);
-            }
+            $template->addFile($this->filePath, json_encode($permissions));
         }
-
         return $template;
     }
 
@@ -38,7 +43,7 @@ class ApiPluginPermissionTest extends PluginTestCase {
         Carbon::setTestNow('2020-07-20 10:15:30');
     }
 
-    private function ensureTeardown() {
+    private function ensureTeardown(): void {
         if($this->generator !== null) {
             $this->generator->tearDown();
             $this->generator = null;
@@ -58,8 +63,8 @@ class ApiPluginPermissionTest extends PluginTestCase {
                 ['name' => 'write', 'display_name' => 'Write', 'description' => 'Can write'],
             ],
         ];
-        $template = self::defaultPermissionTemplate($permissions)->created()->generate("plugin.xml");
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $template = $this->createTemplate($permissions)->created()->constructManifest();
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
@@ -80,36 +85,43 @@ class ApiPluginPermissionTest extends PluginTestCase {
         });
     }
 
-    function testInstallAddsPermissionsFromCustomManifestPath() {
-        $permissions = [
-            'permtest_custom' => [
-                ['name' => 'read', 'display_name' => 'Read', 'description' => 'Can read'],
-            ],
-        ];
-        $template = self::defaultPermissionTemplate($permissions, 'Custom/permissions.json')->created()->generate("plugin.xml");
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+    function testInstallWithoutPermissionsCreatesNone() {
+        $template = $this->createTemplate([])
+            ->removeFile($this->filePath)
+            ->removeXmlByTag(PermissionService::XML_TAG)
+            ->created()
+            ->constructManifest();
+
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
+            $permissionsBefore = DB::table('permissions')
+                ->orderBy('id')
+                ->get()
+                ->toArray();
+
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
             $response->assertStatus(200);
 
-            $this->assertDatabaseHas('permissions', [
-                'name' => 'permtest_custom_read',
-            ]);
-        });
+            $permissionsAfter = DB::table('permissions')
+                ->orderBy('id')
+                ->get()
+                ->toArray();
+
+            $this->assertEquals($permissionsBefore, $permissionsAfter);
+        }, true);
     }
 
-    function testInstallWithMissingPermissionsFileCreatesNone() {
-        $template = self::defaultPermissionTemplate()->created()->generate("plugin.xml");
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+    function testInstallWithMissingFileFails() {
+        $template = $this->createTemplate(null)
+            ->created()
+            ->constructManifest();
+            
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
-            $response->assertStatus(200);
-
-            $this->assertDatabaseMissing('permissions', [
-                'name' => 'permtest_group_read',
-            ]);
+            $response->assertStatus(403);
         });
     }
 
@@ -119,10 +131,9 @@ class ApiPluginPermissionTest extends PluginTestCase {
                 ['name' => 'read', 'display_name' => 'Read', 'description' => 'Can read'],
             ],
         ];
-        $template = self::defaultPermissionTemplate($permissions)->generate("plugin.xml");
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $template = $this->createTemplate($permissions)->constructManifest();
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $this->assertDatabaseHas('permissions', ['name' => 'permtest_kept_read']);
-
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/uninstall/{$template->plugin->id}");
 
@@ -131,6 +142,32 @@ class ApiPluginPermissionTest extends PluginTestCase {
             // Permissions are intentionally kept across uninstalls so roles don't lose
             // their assignments when a plugin is merely toggled off.
             $this->assertDatabaseHas('permissions', ['name' => 'permtest_kept_read']);
+        });
+    }
+
+    function testRemoveDoesRemovePermissions() {
+        $permissions = [
+            'permtest_kept' => [
+                ['name' => 'read', 'display_name' => 'Read', 'description' => 'Can read'],
+            ],
+        ];
+        $template = $this->createTemplate($permissions)->constructManifest();
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
+            $this->assertDatabaseHas('permissions', ['name' => 'permtest_kept_read']);
+
+            $response = $this->userRequest()
+                ->post("/api/v1/plugin/uninstall/{$template->plugin->id}");
+
+            $response->assertStatus(200);
+
+            $response = $this->userRequest()
+                ->delete("/api/v1/plugin/remove/{$template->plugin->id}");
+
+            $response->assertStatus(200);
+
+            // Permissions are intentionally kept across uninstalls so roles don't lose
+            // their assignments when a plugin is merely toggled off.
+            $this->assertDatabaseMissing('permissions', ['name' => 'permtest_kept_read']);
         });
     }
 }

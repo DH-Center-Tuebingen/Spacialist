@@ -84,7 +84,7 @@ class PluginXml {
      */
     private function buildXMLParentMode(string $rootTag, array $content): string {
         $xmlContent = "";
-        foreach($content as $key => $value) {
+        foreach($content as $value) {
             $xmlContent .= "    <$rootTag ";
             $xmlContent .= $this->buildAttributes($value);
             $xmlContent .= " />\n";

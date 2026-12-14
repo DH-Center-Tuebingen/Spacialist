@@ -12,7 +12,6 @@ use App\Plugin\Manifest as PluginManifest;
 use App\Support\BootstrapCache;
 use App\Support\Log\PluginLog;
 use Illuminate\Support\Str;
-use Psy\Readline\Hoa\Console;
 
 /**
  * Plugin do support global Laravel Scopes.

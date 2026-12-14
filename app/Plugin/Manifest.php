@@ -20,9 +20,13 @@ use ZipArchive;
  * and providing access to its contents.
  */
 class Manifest {
+
+    public const PLUGIN_XML = "plugin.xml";
+    public const LEGACY_INFO_XML = "App/info.xml";
+
     public const MANIFEST_FILE_PATHS = [
-        'plugin.xml',
-        'App/info.xml',
+        self::PLUGIN_XML,
+        self::LEGACY_INFO_XML,
     ];
 
     public function __construct(protected SimpleXMLElement $content) {

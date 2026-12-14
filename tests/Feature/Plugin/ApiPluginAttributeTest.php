@@ -19,8 +19,7 @@ class ApiPluginAttributeTest extends PluginTestCase {
         ];
     }
 
-    private function getAttributeTemplate() {
-
+    protected function getAttributeTemplate() {
         $attributeTemplate = PluginTemplate::fromSlugArray($this->getAttributePlugin())->addBasic();
         $attributeTemplate->addXml("attributes", "attribute", [
             ["src" => "Attributes/AttributeA"],
@@ -29,7 +28,7 @@ class ApiPluginAttributeTest extends PluginTestCase {
         $namespace = "namespace App\Plugins\AttributePlugin\Attributes;\n";
         $attributeTemplate->addFile("Attributes/AttributeA.php", "<?php\n$namespace\nuse App\\AttributeTypes\\AttributeBase;\nclass AttributeA {\n    // Attribute A implementation\n}\n");
         $attributeTemplate->addFile("Attributes/AttributeB.php", "<?php\n$namespace\nuse App\\AttributeTypes\\AttributeBase;\nclass AttributeB {\n    // Attribute B implementation\n}\n");
-        return $attributeTemplate->generate();
+        return $attributeTemplate->constructManifest();
     }
 
     private function ensureTeardown() {

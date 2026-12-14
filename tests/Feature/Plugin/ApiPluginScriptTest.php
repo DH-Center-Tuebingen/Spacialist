@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Plugin;
 
-use App\Services\PluginManager;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Plugin\Generator as PluginGenerator;
@@ -15,14 +14,14 @@ class ApiPluginScriptTest extends PluginTestCase {
 
     private ?PluginGenerator $generator = null;
 
-    static function defaultScriptTemplate(): PluginTemplate {
+    protected function defaultScriptTemplate(): PluginTemplate {
         $template = new PluginTemplate(
             name: static::PLUGIN_NAME,
             uuid: static::PLUGIN_UUID,
             version: "1.0.0"
         );
         // addBasic() already publishes the mandatory js/script.js file.
-        return $template->addBasic();
+        return $template->addBasic()->constructManifest();
     }
 
     protected function setUp(): void {
@@ -44,7 +43,7 @@ class ApiPluginScriptTest extends PluginTestCase {
     }
 
     function testInstallPublishesScriptAndMakesItDownloadable() {
-        $template = self::defaultScriptTemplate()->created()->generate("plugin.xml");
+        $template = $this->defaultScriptTemplate()->created();
         $this->generator = PluginGenerator::with([$template], function () use ($template) {
             Storage::disk("public")->assertMissing("plugins/scriptplugin-00000000-0000-0000-0000-000000000007.js");
             $response = $this->userRequest()
@@ -65,7 +64,7 @@ class ApiPluginScriptTest extends PluginTestCase {
     }
 
     function testUninstallRemovesPublishedScript() {
-        $template = self::defaultScriptTemplate()->generate("plugin.xml");
+        $template = $this->defaultScriptTemplate();
         $this->generator = PluginGenerator::with([$template], function () use ($template) {
             Storage::disk("public")->assertExists("plugins/scriptplugin-00000000-0000-0000-0000-000000000007.js");
             $response = $this->userRequest()
@@ -77,17 +76,11 @@ class ApiPluginScriptTest extends PluginTestCase {
     }
 
     function testInstallFailsWhenScriptFileIsMissing() {
-        $template = new PluginTemplate(
-            name: static::PLUGIN_NAME,
-            uuid: static::PLUGIN_UUID,
-            version: "1.0.0"
-        );
-        $template->addBasicChangelog()->created()->generate("plugin.xml");
-
+        $template = $this->defaultScriptTemplate()->created()->removeFile("js/script.js")->constructManifest();
+        
         $this->generator = PluginGenerator::with([$template], function () use ($template) {
             $response = $this->userRequest()
-                ->post("/api/v1/plugin/install/{$template->plugin->id}");
-
+                ->post("/api/v1/plugin/install/{$template->plugin->id}");                
             $response->assertStatus(422);
         });
     }

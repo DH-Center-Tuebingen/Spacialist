@@ -77,7 +77,7 @@ class PluginUploaderTest extends TestCase {
 
     public function testUploadCreatesNewPlugin(): void {
         $this->trackPluginDirs();
-        $template = $this->makeTemplate('1.0.0')->addBasic()->generate();
+        $template = $this->makeTemplate('1.0.0')->addBasic()->constructManifest();
         $zipPath = $this->makeZipFromTemplate($template);
 
         $result = $this->uploader->upload(new SplFileInfo($zipPath));
@@ -92,7 +92,7 @@ class PluginUploaderTest extends TestCase {
         $this->createPluginInDb('1.0.0');
         $this->createPluginDir();
 
-        $template = $this->makeTemplate('1.0.1')->addBasic()->generate();
+        $template = $this->makeTemplate('1.0.1')->addBasic()->constructManifest();
         $zipPath = $this->makeZipFromTemplate($template);
 
         $result = $this->uploader->upload(new SplFileInfo($zipPath));
@@ -107,7 +107,7 @@ class PluginUploaderTest extends TestCase {
         $this->trackPluginDirs();
         $this->createPluginInDb('1.0.0');
 
-        $template = $this->makeTemplate('1.0.0')->addBasic()->generate();
+        $template = $this->makeTemplate('1.0.0')->addBasic()->constructManifest();
         $zipPath = $this->makeZipFromTemplate($template);
 
         $result = $this->uploader->upload(new SplFileInfo($zipPath));
@@ -124,7 +124,7 @@ class PluginUploaderTest extends TestCase {
         // Plant a sentinel file in the existing plugin dir so we can confirm it was backed up
         file_put_contents($existingDir . DIRECTORY_SEPARATOR . 'sentinel.txt', 'old version marker');
 
-        $template = $this->makeTemplate('1.0.1')->addBasic()->generate();
+        $template = $this->makeTemplate('1.0.1')->addBasic()->constructManifest();
         $zipPath = $this->makeZipFromTemplate($template);
 
         $this->uploader->upload(new SplFileInfo($zipPath));
@@ -143,7 +143,7 @@ class PluginUploaderTest extends TestCase {
     }
 
     public function testUploadRejectsInvalidPluginName(): void {
-        $template = $this->makeTemplate('1.0.0', 'Invalid Name')->addBasic()->generate();
+        $template = $this->makeTemplate('1.0.0', 'Invalid Name')->addBasic()->constructManifest();
         $zipPath = $this->makeZipFromTemplate($template);
         $this->tempFiles[] = $zipPath;
 
@@ -153,7 +153,7 @@ class PluginUploaderTest extends TestCase {
     }
 
     public function testUploadRejectsInvalidDirectoryName(): void {
-        $template = $this->makeTemplate('1.0.0')->addBasic()->generate();
+        $template = $this->makeTemplate('1.0.0')->addBasic()->constructManifest();
         $zipPath = $this->makeZipFromTemplate($template, 'incorrect-name');
         $this->tempFiles[] = $zipPath;
 
@@ -180,7 +180,7 @@ class PluginUploaderTest extends TestCase {
         $this->trackPluginDirs();
         $this->createPluginInDb('2.0.0');
 
-        $template = $this->makeTemplate('1.0.0')->addBasic()->generate();
+        $template = $this->makeTemplate('1.0.0')->addBasic()->constructManifest();
         $zipPath = $this->makeZipFromTemplate($template);
 
         $this->expectException(HttpException::class);

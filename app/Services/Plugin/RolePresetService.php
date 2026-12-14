@@ -8,31 +8,34 @@ use App\Plugin\Manifest as PluginManifest;
 use App\RolePreset;
 use App\RolePresetPlugin;
 use App\Support\Log\PluginLog;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 /**
  * Service for managing role presets.
  * Role presets are additions to existing role presets. When a new role is generated
- * using an existing preset, the plugin functionality will be automatically be takein into account.
+ * using an existing preset, the plugin functionality will be automatically be taken into account.
  *
+ * LEGACY: Currently the file located at `App/role-presets.json` will be always evaluated. In future releases the role-presets must be specified in the `plugin.xml`
+ *
+ * [SO - Opinion] As the `plugin.xml` is the central configuration file for plugin features, I recommend to always document the src path in the xml, even when the default is used.
  *
  * '''xml
  * ...
- *    <role-presets>
- *        <file src="/Path/To/presets.json" />
- *    </role-presets>
+ *    <role-presets src="/Path/To/presets.json" />
  * ...
  * '''
  */
 class RolePresetService extends PluginService {
-    const DEPRECATED_ROLE_FILE = 'role-presets.json';
+
+    public const XML_TAG = 'role-presets';
+    public const DEFAULT_ROLE_FILE = 'App/role-presets.json';
+    public const LEGACY_ROLE_FILE = self::DEFAULT_ROLE_FILE;
 
     /**
      * Install role presets defined in a plugin's role-presets.json
      */
     public function install(Plugin $plugin, PluginManifest $manifest): void {
-        $rolePresets = $this->getRolePresetsForPlugin($plugin, $manifest);
+        $rolePresets = $this->getRolePresetForPlugin($plugin, $manifest);
         foreach($rolePresets as $preset) {
             if(!$preset["rule_set"]) {
                 PluginLog::for($plugin)->warning("Role preset entry in plugin '{$plugin->name}' is missing 'rule_set'. Skipping.");
@@ -76,41 +79,33 @@ class RolePresetService extends PluginService {
         $this->install($plugin, $manifest);
     }
 
-    public function getRolePresetsForPlugin(Plugin $plugin, PluginManifest $manifest): array {
+    public function getRolePresetForPlugin(Plugin $plugin, PluginManifest $manifest): array {
         $rolePresets = [];
 
-        // TODO:: Remove in future version, until then we need to check if the deprecated path
-        // is already defined in the manifest to avoid loading it twice and not logging the warning.
-        $deprecatedRouteDefined = false;
-        $rolePresetFiles = $manifest->getTagNodes('role-presets/file');
-        foreach($rolePresetFiles as $roleFilePreset) {
-            $src = $this->getPresetSrc($roleFilePreset, $plugin);
-            if($src === null) {
-                continue;
-            }
+        $rolePresetFiles = $manifest->getTagNodes(static::XML_TAG);
 
-            if($src === self::DEPRECATED_ROLE_FILE) {
-                $deprecatedRouteDefined = true;
-            }
+        if(count($rolePresetFiles) > 1) {
+            PluginLog::warning("Multiple preset files found, only one is applied!");
+        }
 
-            $parsedjson = $this->getRolePresetfromObject($roleFilePreset, $plugin);
+        if(count($rolePresetFiles) === 1) {
+            $src = $this->getPresetSrc($rolePresetFiles[0], $plugin) ?? static::DEFAULT_ROLE_FILE;
+            $parsedjson = $this->getRolePresetfromSrc($src, $plugin);
             if($parsedjson !== null) {
-                $rolePresets = array_merge($rolePresets, $parsedjson);
+                $rolePresets = $parsedjson;
             }
-        }
-
-        // TODO:: Remove in future version.
-        if(!$deprecatedRouteDefined) {
+        } else {
+            // LEGACY:: TODO:: Remove in future version.
             $deprecatedPresets = $this->getDeprecatedRolePresets($plugin, $manifest);
-            $rolePresets = array_merge($rolePresets, $deprecatedPresets);
+            $rolePresets = $deprecatedPresets;
         }
-
+        
         return $rolePresets;
     }
 
     public function getDeprecatedRolePresets(Plugin $plugin, PluginManifest $manifest): array {
         $directory = PluginDirectory::fromPlugin($plugin);
-        $deprecatedFilePath = $directory->getAbsolutePluginPath(self::DEPRECATED_ROLE_FILE);
+        $deprecatedFilePath = $directory->getAbsolutePluginPath(static::DEFAULT_ROLE_FILE);
         if(File::exists($deprecatedFilePath)) {
             $content = File::get($deprecatedFilePath);
             $parsedjson = json_decode($content, true);
@@ -125,24 +120,21 @@ class RolePresetService extends PluginService {
         }
     }
 
-    private function getPresetSrc(array $obj, Plugin $plugin): ?string {
-        if(empty($obj['attributes']['src'])) {
-            PluginLog::for($plugin)->warning("Plugin '{$plugin->name}' has a role preset entry without 'src' field. Skipping.");
-            return null;
-        }
-
-        $pluginSrc = PluginDirectory::fromPlugin($plugin)->getAbsolutePluginPath($obj['attributes']['src']);
+    private function getPresetSrc(array $node, Plugin $plugin): ?string {
+        $src = empty($node['attributes']['src']) ? static::DEFAULT_ROLE_FILE : $node["attributes"]["src"];
+        $pluginSrc = PluginDirectory::fromPlugin($plugin)->getAbsolutePluginPath($src);
         if(!File::isFile($pluginSrc)) {
             PluginLog::for($plugin)->warning("Plugin '{$plugin->name}' has a role preset entry with 'src' field pointing to a non-existing file ('{$pluginSrc}'). Skipping.");
             return null;
         }
 
-        return $pluginSrc;
+        return $src;
     }
 
-    private function getRolePresetfromObject(array $obj, Plugin $plugin): ?array {
+    private function getRolePresetfromSrc(string $src, Plugin $plugin): ?array {
+        if($src === "") return null;
         $pluginDirectory = PluginDirectory::fromPlugin($plugin);
-        $pluginSrc = $pluginDirectory->getAbsolutePluginPath($obj['attributes']['src']);
+        $pluginSrc = $pluginDirectory->getAbsolutePluginPath($src);
         $parsedjson = json_decode(File::get($pluginSrc), true);
         if($parsedjson === null) {
             PluginLog::for($plugin)->warning("Plugin '{$plugin->name}' has a role preset entry with 'src' field pointing to a file ('{$pluginSrc}') that does not contain valid JSON. Skipping.\nJSON error: " . json_last_error_msg());

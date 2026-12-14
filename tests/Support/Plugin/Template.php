@@ -4,6 +4,8 @@ namespace Tests\Support\Plugin;
 
 use App\Plugin;
 
+use App\Plugin\Manifest;
+use Exception;
 use Stringable;
 use Illuminate\Support\Str;
 use Tests\Support\Plugin\PluginXml;
@@ -22,12 +24,12 @@ use Tests\Support\Plugin\PluginXml;
  */
 class Template implements Stringable {
     public Plugin $plugin;
-    private $manifest = "plugin.xml";
+    private $manifest = Manifest::PLUGIN_XML;
     protected $structure = [];
     protected array $xml = [];
     public ?string $changelog = null;
     public ?string $packageJson = null;
-    private bool $generateCalled = false;
+
     /**
      * Creates a template for a plugin that can be generated on the filesystem
      * and the database by the PluginGenerator.
@@ -59,7 +61,7 @@ class Template implements Stringable {
         $this->plugin->version = $version;
 
         if($uuid == null) {
-           $uuid = Str::uuid()->toString();
+            $uuid = Str::uuid()->toString();
         }
         $this->plugin->uuid = $uuid;
 
@@ -86,12 +88,12 @@ class Template implements Stringable {
      * that slug named representation.
      *
      * @param array $array - Plugin definition as an associated arrays, where keys are plugin properties in slug_case. Required keys: 'name', 'uuid', 'version'. Optional keys: 'update_available', 'created_at', 'installed_at', 'updated_at'.
-     * @throws \Exception
+     * @throws Exception
      * @return $this
      */
     public static function fromSlugArray(array $array): static {
         if(!isset($array['name']) || !isset($array['uuid']) || !isset($array['version'])) {
-            throw new \Exception("Missing required fields 'name' or 'uuid' in array.");
+            throw new Exception("Missing required fields 'name' or 'uuid' in array.");
         }
 
         return new static(
@@ -134,7 +136,8 @@ class Template implements Stringable {
      * @return $this - Returns the PluginTemplate instance for chaining
      */
     public function setLegacyManifest(): static {
-        $this->manifest = "App/info.xml";
+        $this->removeFile($this->manifest);
+        $this->manifest = Manifest::LEGACY_INFO_XML;
         return $this;
     }
 
@@ -151,35 +154,92 @@ class Template implements Stringable {
     }
 
     /**
+     * Validates and Transform a string path to its array representation.
+     * @param string $filePath
+     * @throws Exception - If the path is empty an error is thrown.
+     * @return string[] 
+     */
+    private function filePathToArray(string $filePath): array {
+        $filePath = trim(str_replace('\\', '/', $filePath));
+        $parts = explode('/', $filePath);
+        // Remove empty parts
+        $parts = array_filter($parts); 
+
+        if(count($parts) === 0) {
+            throw new Exception("Invalid file path: $filePath");
+        }
+        return $parts;
+    }
+
+    /**
      * Add a filesystem file to the template.
      * This will be replicated on the file system when the plugin is generated.
      *
      * @param string $filePath - The file path relative to the plugin root, e.g. "src/Example.php"
      * @param string $fileContent - The content of the file as a string
-     * @throws \Exception if the file path is invalid or conflicts with an existing file/directory
+     * @throws Exception if the file path is invalid or conflicts with an existing file/directory
      * @return $this - Returns the PluginTemplate instance for chaining
      */
     public function addFile(string $filePath, string $fileContent): static {
-        $filePath = str_replace('\\', '/', $filePath);
-        $parts = explode('/', $filePath);
-        $parts = array_filter($parts); // Remove empty parts
-
-        if(count($parts) === 0) {
-            throw new \Exception("Invalid file path: $filePath");
-        }
-
+        $parts = $this->filePathToArray($filePath);
         $fileName = array_pop($parts);
         $current = &$this->structure;
         foreach($parts as $part) {
             if(!isset($current[$part])) {
                 $current[$part] = [];
             } else if(!is_array($current[$part])) {
-                throw new \Exception("Path conflict: $filePath conflicts with existing file.");
+                throw new Exception("Path conflict: $filePath conflicts with existing file.");
             }
             $current = &$current[$part];
         }
 
         $current[$fileName] = $fileContent;
+        return $this;
+    }
+
+    /**
+     * Removes a file from the template array using it's filePath.
+     *
+     * @param string $filePath
+     * @return void
+     */
+    public function removeFile(string $filePath): static {
+        $parts = $this->filePathToArray($filePath);
+        $current = &$this->structure;
+
+        $target = array_pop($parts);
+        $up = [];
+
+        // Keep references to each directory so the current node can be pruned
+        // from its parent after the file is removed.
+        foreach($parts as $part) {
+            if(!isset($current[$part])) {
+                throw new Exception("File does not exists at: {$filePath}");
+            }
+            $up[] = &$current[$part];
+            $current = &$current[$part];
+        }
+        // Remove the file from the current directory
+        unset($current[$target]);
+
+        // Climb back through the directory stack, removing each empty directory.
+        // The loop breaks the moment the directory is not empty!
+        while(count($parts) > 0 && is_array($current) && count($current) === 0) {
+            // ==> The current node is empty:
+            $parentDirectory = array_pop($parts);
+            array_pop($up);
+
+            if(count($up) > 0) {
+                // Not root dir:
+                $current = &$up[array_key_last($up)];
+            } else {
+                // Root dir:
+                $current = &$this->structure;
+            }
+
+            unset($current[$parentDirectory]);
+        }
+
         return $this;
     }
 
@@ -247,27 +307,34 @@ class Template implements Stringable {
         return $this;
     }
 
-    /***
-     * Generates the info.xml file based on the plugin's properties and hooks.
+    /**
+     * Removes a specific root tag from the xml array.
+     * This will remove ALL the elements with said tag!
      *
-     * @param string|null $path Optional path for the info.xml file, defaults to "App/info.xml".
+     * @param string $rootTag
+     * @return static
+     */
+    public function removeXmlByTag(string $rootTag) {
+        $filteredXml = array_filter($this->getXml(), function($item) use ($rootTag) {
+            return $item["rootTag"] !== $rootTag;
+        });
+        $this->xml = $filteredXml;
+        return $this;
+    }
+
+    /***
+     * Constructs the plugin.xml file structure on the template based on the plugin's properties and hooks
+     * and writes it to the templates structure.
+     *
+     * The file location is defined by the $manifest property.
+     *
      * @return $this
      */
-    public function generate(?string $path = null): static {
-        if($this->generateCalled) {
-            return $this;
-        }
-        $this->generateCalled = true;
-
-        if($path === null) {
-            $path = $this->manifest;
-        } else {
-            $path = str_replace('\\', '/', $path);
-        }
-
+    public function constructManifest(): static {
+        $path = str_replace('\\', '/', trim($this->manifest));
         $parts = explode('/', $path);
         if(count($parts) === 0) {
-            throw new \Exception("Invalid file path: $path");
+            throw new Exception("Invalid file path: $path");
         }
 
         $fileName = array_pop($parts); // Remove file name
@@ -277,11 +344,10 @@ class Template implements Stringable {
             if(!isset($current[$part])) {
                 $current[$part] = [];
             } else if(!is_array($current[$part])) {
-                throw new \Exception("Path conflict: $path conflicts with existing file.");
+                throw new Exception("Path conflict: $path conflicts with existing file.");
             }
             $current = &$current[$part];
         }
-
         $current[$fileName] = PluginXml::generate($this);
         return $this;
     }
@@ -351,12 +417,13 @@ class Template implements Stringable {
         return $this->lifecycleState;
     }
 
-    private function printXMLRecursively($xml, $indent = 0): string {
-        $text = str_repeat("    ", $indent);
-        foreach($xml as $key => $value) {
+    private function printArrayRecursively(array $arr, $indent = 0): string {
+        $text = str_repeat("  ", $indent);
+        foreach($arr as $key => $value) {
             if(is_array($value)) {
-                $text .= $key . ":\n" . $this->printXMLRecursively($value, ++$indent);
+                $text .= $key . ":\n" . $this->printArrayRecursively($value, ++$indent);
             } else {
+                $value = preg_replace("/\n/m", "\n" . str_repeat("    ", $indent), $value);
                 $text .= $key . ": " . $value . "\n";
             }
         }
@@ -369,9 +436,11 @@ class Template implements Stringable {
         $output .= "UUID: " . $this->plugin->uuid . "\n";
         $output .= "Version: " . $this->plugin->version . "\n";
         $output .= "Lifecycle State: " . $this->lifecycleState->name . "\n";
-        $output .= "________________________________________\n";
-        $output .= $this->xml === [] ? "- EMPTY - \n" :  $this->printXMLRecursively($this->xml) . "\n";
-        $output .= "END =========  Plugin Template: ". $this->plugin->name .   "======== END\n";
+        $output .= "_________________ xml ___________________\n";
+        $output .= $this->xml === [] ? "- EMPTY - \n" : $this->printArrayRecursively($this->xml) . "\n";
+        $output .= "_________________ file __________________\n";
+        $output .= $this->structure === [] ? "- EMPTY - \n" : $this->printArrayRecursively($this->structure) . "\n";
+            $output .= "END =========  Plugin Template: " . $this->plugin->name . "======== END\n";
         return $output;
     }
 }

@@ -2,18 +2,17 @@
 
 namespace Tests\Feature\Plugin;
 
-use Tests\Support\Plugin\Template as PluginTemplate;
+use App\Services\Plugin\RolePresetService;
+use Tests\Support\Plugin\Template;
 
 class ApiPluginRolePresetsLegacyTest extends ApiPluginRolePresetsTest {
-    protected string $filePath = 'role-presets.json';
 
-    protected function addManifestEntryToTemplate(PluginTemplate $template, array $files)
-    {
-        // The legacy version had no manifest entry for role presets.
-    }
-    
-    function testMultipleFiles() {
-        // Not applicable to legacy implementation: only one file is supported.
-        $this->assertTrue(true); 
+    protected string $filePath = RolePresetService::LEGACY_ROLE_FILE;
+
+    protected function createDefaultTemplate(): Template {
+        return parent::createDefaultTemplate()
+            ->setLegacyManifest()
+            ->removeXmlByTag(RolePresetService::XML_TAG)
+            ->constructManifest();
     }
 }

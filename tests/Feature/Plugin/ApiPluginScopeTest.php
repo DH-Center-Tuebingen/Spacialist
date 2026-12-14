@@ -26,7 +26,7 @@ class ApiPluginScopeTest extends PluginTestCase {
     }
 
     private function getRestrictToType3Template() {
-        return ScopeTemplate::fromSlugArray($this->getScopePlugin())->addBasic()->addEntityScope()->generate();
+        return ScopeTemplate::fromSlugArray($this->getScopePlugin())->addBasic()->addEntityScope()->constructManifest();
     }
 
     protected function setUp(): void {

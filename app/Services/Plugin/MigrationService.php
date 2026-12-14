@@ -16,15 +16,19 @@ use App\Plugin\Manifest as PluginManifest;
  * Plugins can define Migrations by declaring their directory inside their manifest file.
  * All migrations from all files are loaded and executed in the order of their creation as defined
  * by their file name, which must follow the Laravel migration file naming convention (e.g. "2024_01_01_000000_create_users_table.php").
+ * Default directory: If src is not supplied, it will use the directory "Migration".
  *
- * LEGACY: The 'MyPlugin/Migration' directory is by default evaluated for migration files. This will be removed in a future version.
+ * [SO - Opinion] As the `plugin.xml` is the central configuration file for plugin features, I recommend to always document the src path in the xml, even when the default is used.
  *
  * ```xml
  *     <migrations src="Migration" />
  * ```
  */
 class MigrationService extends PluginService {
-    const LEGACY_MIGRATION_DIRECTORY = 'Migration';
+
+    public const XML_TAG = 'migrations';
+    public const DEFAULT_MIGRATION_DIRECTORY = 'Migration';
+    public const LEGACY_MIGRATION_DIRECTORY = 'Migration';
 
     public function install(Plugin $plugin, PluginManifest $manifest): void {
         $this->run($plugin, LifecycleOperation::INSTALLATION);
@@ -72,8 +76,9 @@ class MigrationService extends PluginService {
         $pluginDir = PluginDirectory::fromPlugin($plugin);
         $absoluteDirectory = $pluginDir->getAbsolutePluginPath($directory);
         if(!file_exists($absoluteDirectory) || !is_dir($absoluteDirectory)) {
-            //Legacy support: If the default migration directory does not exist, we assume there are no migrations to run and return early.
-            if($directory === self::LEGACY_MIGRATION_DIRECTORY) {
+
+            // If the default migration directory does not exist, we assume there are no migrations to run and return early.
+            if($directory === static::DEFAULT_MIGRATION_DIRECTORY) {
                 return;
             }
 
@@ -98,7 +103,7 @@ class MigrationService extends PluginService {
                         'batch' => $nextBatch
                     ]);
                 }
-            }catch(\Exception $e) {
+            } catch(\Exception $e) {
                 throw $e;
             }
         }
@@ -113,20 +118,20 @@ class MigrationService extends PluginService {
      */
     public function getManifestMigration(Plugin $plugin): ?string {
         $manifest = PluginManifest::fromPlugin($plugin);
-        $xmlNodes = $manifest->getTagNodes('migrations');
+        $xmlNodes = $manifest->getTagNodes(static::XML_TAG);
 
         if(!$xmlNodes || count($xmlNodes) === 0) {
             return null;
         }
 
         if(count($xmlNodes) > 1) {
-            throw new \Exception("Plugin {$plugin->name} has multiple <migrations> tags in its manifest, but only one is allowed.");
+            throw new \Exception("Plugin {$plugin->name} has multiple <" . static::XML_TAG . "> tags in its manifest, but only one is allowed.");
         }
 
         $attributes = $xmlNodes[0]['attributes'] ?? [];
         $src = $attributes['src'] ?? trim((string) ($xmlNodes[0]['text'] ?? ''));
 
-        return $src !== '' ? $src : null;
+        return $src !== '' ? $src : static::DEFAULT_MIGRATION_DIRECTORY;
     }
 
     /**
@@ -160,7 +165,7 @@ class MigrationService extends PluginService {
         $migrationDirectory = $this->getManifestMigration($plugin);
 
         if(!$migrationDirectory) {
-            $migrationDirectory = self::LEGACY_MIGRATION_DIRECTORY;
+            $migrationDirectory = static::DEFAULT_MIGRATION_DIRECTORY;
         }
         return $migrationDirectory;
     }
@@ -185,11 +190,11 @@ class MigrationService extends PluginService {
      */
     function getMigrationList(string $migrationDirectory, $rollback = false): array {
         if(file_exists($migrationDirectory) && is_dir($migrationDirectory)) {
-            $migrations = collect(File::files($migrationDirectory))->map(function ($f) {
+            $migrations = collect(File::files($migrationDirectory))->map(function($f) {
                 return $f->getFilename();
             });
 
-            $migrations = $migrations->filter(function ($f) {
+            $migrations = $migrations->filter(function($f) {
                 preg_match('/^(\d{4}_\d{2}_\d{2}_\d{6})_(.+)\.php$/', $f, $matches);
                 return count($matches) == 3;
             });

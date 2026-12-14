@@ -17,7 +17,7 @@ class HooksTest extends TestCase {
         parent::setUp();
         $this->hookService = app(HookService::class);
 
-        $hookTemplate = HookTemplate::getBasic()->generate();
+        $hookTemplate = HookTemplate::getBasic()->constructManifest();
         $this->plugin = $hookTemplate->plugin;
         $this->pluginGenerator = new PluginGenerator([$hookTemplate]);
         $this->pluginGenerator->setUp();

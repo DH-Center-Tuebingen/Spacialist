@@ -5,9 +5,9 @@ namespace Tests\Feature\Plugin;
 use App\Models\Plugin\Migration as PluginMigration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\PluginWithDefaultsTestCase;
 use Tests\Support\Plugin\Templates\MigrationTemplate;
 use Tests\Support\Plugin\Generator as PluginGenerator;
-use Tests\PluginTestCase;
 
 /**
  * Feature tests for the plugin migration API.
@@ -18,7 +18,9 @@ use Tests\PluginTestCase;
  *   POST /api/v1/plugin/migrate/{plugin}/rollback       – rollback            (plugin_write)
  *   POST /api/v1/plugin/migrate/{plugin}/force_add      – addMigrationToDatabase (plugin_write)
  */
-class ApiPluginMigrationTest extends PluginTestCase {
+class ApiPluginMigrationTest extends PluginWithDefaultsTestCase {
+    
+    protected string $filePath = "CustomMigrationsDirectory";
     private const PLUGIN_NAME = 'MigPlugin';
     private const PLUGIN_UUID = '00000000-0000-0000-0000-000000000001';
 
@@ -32,8 +34,11 @@ class ApiPluginMigrationTest extends PluginTestCase {
     // Helpers
     // -----------------------------------------------------------------------
 
-    private function createDefaultTemplate(){
-        return MigrationTemplate::createFrom(self::PLUGIN_NAME, self::PLUGIN_UUID)->setMigrationPathXml('CustomMigrationsDirectory')->addBasic()->generate();
+    protected function createDefaultTemplate(): MigrationTemplate {
+        return MigrationTemplate::createFrom(self::PLUGIN_NAME, self::PLUGIN_UUID)
+            ->addBasic()
+            ->setMigrationPathXml($this->filePath)
+            ->constructManifest();
     }
 
     // -----------------------------------------------------------------------
@@ -41,7 +46,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
     // -----------------------------------------------------------------------
     public function testGetMigrationStateForPluginWithNoMigrations(): void {
         $template = $this->createDefaultTemplate();
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
             $response = $this->userRequest()->get("/api/v1/plugin/migrate/{$pluginId}/check");
 
@@ -53,7 +58,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testGetMigrationStateShowsPendingMigrations(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
             $response = $this->userRequest()->get("/api/v1/plugin/migrate/{$pluginId}/check");
 
@@ -73,7 +78,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
 
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             // Simulate the first migration having already been run.
@@ -100,7 +105,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testGetMigrationStateReturnsInAscendingFilenameOrder(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
             $response = $this->userRequest()->get("/api/v1/plugin/migrate/{$pluginId}/check");
 
@@ -120,7 +125,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testRunMigrationsMarksThemAsRan(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->assertDatabaseMissing('plugin_service_migrations', [
@@ -158,7 +163,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testRunMigrationsOnlyRunsPendingOnes(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             // Mark the first migration as already run directly in the DB.
@@ -189,7 +194,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
 
     public function testRunMigrationsRequiresPluginWritePermission(): void {
         $template = $this->createDefaultTemplate();
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->useUserWithPermissions(['plugin_read']);
@@ -210,7 +215,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
 
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->useUserWithPermissions(['plugin_write']);
@@ -238,7 +243,7 @@ class ApiPluginMigrationTest extends PluginTestCase {
             ->addDefaultMigrations()
             ->installed();
 
-        PluginGenerator::with([$template], function () use ($template) {
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->assertTrue(Schema::hasTable('test-pm-createfirsttable'));
@@ -265,7 +270,8 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testForceAddRecordsMigrationWithoutRunningIt(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->useUserWithPermissions(['plugin_write']);
@@ -295,7 +301,8 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testForceAddRejectsUnknownMigrationName(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->useUserWithPermissions(['plugin_write']);
@@ -311,7 +318,8 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testForceAddRejectsAlreadyRanMigration(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             // Mark the first migration as already tracked.
@@ -334,7 +342,8 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testForceAddRequiresPluginWritePermission(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->useUserWithPermissions(['plugin_read']);
@@ -351,7 +360,8 @@ class ApiPluginMigrationTest extends PluginTestCase {
     public function testForceAddRequiresNameParameter(): void {
         $template = $this->createDefaultTemplate()
             ->addDefaultMigrations();
-        PluginGenerator::with([$template], function () use ($template) {
+
+        PluginGenerator::with([$template], function() use ($template) {
             $pluginId = $template->plugin->id;
 
             $this->useUserWithPermissions(['plugin_write']);

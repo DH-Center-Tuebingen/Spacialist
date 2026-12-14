@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Plugin;
 
+use App\Services\Plugin\RouteService;
 use App\Services\PluginManager;
 use Carbon\Carbon;
 use Tests\Support\Plugin\Generator as PluginGenerator;
@@ -25,19 +26,15 @@ Route::get('', function() {
     private ?PluginGenerator $generator = null;
     protected string $filePath = 'custom/dir/routes.php';
 
-    function defaultRouteTemplate(): PluginTemplate {
+    protected function getRouteTemplate(): PluginTemplate {
         $template = new PluginTemplate(
             name: self::PLUGIN_NAME,
             uuid: self::PLUGIN_UUID,
             version: "1.0.0"
         );
         $template->addBasic();
-        $this->addManifestEntryToTemplate($template);
+        $template->addXml(RouteService::XML_TAG, null, [['src' => $this->filePath]]);
         return $template;
-    }
-
-    protected function addManifestEntryToTemplate(PluginTemplate $template){
-        $template->addXml("routes", null, [['src' => $this->filePath]]);
     }
 
     protected function setUp(): void {
@@ -68,11 +65,11 @@ Route::get('', function() {
     }
 
     function testInstallWithoutRoutesFile() {
-        $template = $this->defaultRouteTemplate()
+        $template = $this->getRouteTemplate()
             ->created()
-            ->generate("plugin.xml");
+            ->constructManifest();
 
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
@@ -81,12 +78,12 @@ Route::get('', function() {
     }
 
     function testInstallEmptyRoutesFile() {
-        $template = $this->defaultRouteTemplate()
+        $template = $this->getRouteTemplate()
             ->addFile($this->filePath, "<?php // no-op routes file")
             ->created()
-            ->generate("plugin.xml");
+            ->constructManifest();
 
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $this->assertDatabaseCount(self::ROUTES_DATABASE, 0);
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
@@ -97,12 +94,32 @@ Route::get('', function() {
     }
 
     function testInstallRoutesFile() {
-        $template = $this->defaultRouteTemplate()
+        $template = $this->getRouteTemplate()
             ->addFile($this->filePath, self::HELLO_WORLD_PHP)
             ->created()
-            ->generate("plugin.xml");
+            ->constructManifest();
 
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
+            $response = $this->userRequest()
+                ->post("/api/v1/plugin/install/{$template->plugin->id}");
+
+            $response->assertStatus(200);
+            $this->assertDatabaseCount(self::ROUTES_DATABASE, 1);
+            $this->assertDatabaseHas(self::ROUTES_DATABASE, [
+                'src' => $this->filePath,
+                'plugin_name' => self::PLUGIN_NAME,
+                'plugin_slug' => self::PLUGIN_SLUG
+            ]);
+        });
+    }
+
+    function testInstallRoutesFileWithDefaultSrc() {
+        $template = $this->getRouteTemplate(true)
+            ->addFile($this->filePath, self::HELLO_WORLD_PHP)
+            ->created()
+            ->constructManifest();
+
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
@@ -117,11 +134,11 @@ Route::get('', function() {
     }
 
     function testUninstallRemovesRouteRecord() {
-        $template = self::defaultRouteTemplate()
+        $template = self::getRouteTemplate()
             ->addFile($this->filePath, "<?php // no-op routes file")
-            ->generate("plugin.xml");
+            ->constructManifest();
 
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $this->assertDatabaseHas(self::ROUTES_DATABASE, ['plugin_id' => $template->plugin->id]);
 
             $response = $this->userRequest()
@@ -133,12 +150,29 @@ Route::get('', function() {
     }
 
     function testRouteIsAccessible() {
-        $template = self::defaultRouteTemplate()
+        $template = self::getRouteTemplate()
             ->addFile($this->filePath, self::HELLO_WORLD_PHP)
             ->installed()
-            ->generate("plugin.xml");
+            ->constructManifest();
 
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
+            $this->reloadPluginRoutes();
+
+            $response = $this->userRequest()
+                ->get("/api/v1/routeplugin");
+
+            $response->assertStatus(200);
+            $response->assertContent("Hello, world!");
+        });
+    }
+
+    function testRouteIsAccessibleWithDefaultSrc() {
+        $template = self::getRouteTemplate(true)
+            ->addFile($this->filePath, self::HELLO_WORLD_PHP)
+            ->installed()
+            ->constructManifest();
+
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $this->reloadPluginRoutes();
 
             $response = $this->userRequest()
@@ -149,4 +183,3 @@ Route::get('', function() {
         });
     }
 }
-

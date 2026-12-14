@@ -18,7 +18,7 @@ class ApiPluginDependencyTest extends PluginTestCase {
 
     private ?PluginGenerator $generator = null;
 
-    static function defaultDependencyTemplate($coreMin = null , $coreMax= null, $pluginDependencies = [], $addEmpty=false) {
+    static function defaultDependencyTemplate($coreMin = null, $coreMax = null, $pluginDependencies = [], $addEmpty = false) {
         $template = new PluginTemplate(
             name: static::PLUGIN_NAME,
             uuid: static::PLUGIN_UUID,
@@ -29,11 +29,11 @@ class ApiPluginDependencyTest extends PluginTestCase {
         if($coreMin || $coreMax) {
             $coreDependency = ['_tag' => 'core'];
 
-            if($coreMin){
+            if($coreMin) {
                 $coreDependency['min'] = $coreMin;
             }
 
-            if($coreMax){
+            if($coreMax) {
                 $coreDependency['max'] = $coreMax;
             }
 
@@ -66,10 +66,10 @@ class ApiPluginDependencyTest extends PluginTestCase {
     }
 
     function testInstallWithEmptyDependencies() {
-        $this->app->instance(VersionInfo::class, new VersionInfo(0,11,0));
+        $this->app->instance(VersionInfo::class, new VersionInfo(0, 11, 0));
 
-        $template = self::defaultDependencyTemplate()->created()->generate("plugin.xml");
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $template = self::defaultDependencyTemplate()->created()->constructManifest();
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
@@ -88,11 +88,9 @@ class ApiPluginDependencyTest extends PluginTestCase {
 
     #[DataProvider('coreDependencySuccessProvider')]
     function testInstallWithCoreDependencySuccessfully($coreMin, $coreMax) {
-        $this->app->instance(VersionInfo::class, new VersionInfo(0,11,0));
-
-        info("CORE MAX => " . $coreMax);
-        $template = self::defaultDependencyTemplate(coreMin:$coreMin, coreMax:$coreMax)->created()->generate("plugin.xml");
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $this->app->instance(VersionInfo::class, new VersionInfo(0, 11, 0));
+        $template = self::defaultDependencyTemplate(coreMin:$coreMin, coreMax:$coreMax)->created()->constructManifest();
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
@@ -122,10 +120,10 @@ class ApiPluginDependencyTest extends PluginTestCase {
 
     #[DataProvider('coreDependencyFailProvider')]
     function testInstallWithCoreDependencyFails($coreMin, $coreMax) {
-        $this->app->instance(VersionInfo::class, new VersionInfo(0,11,0));
+        $this->app->instance(VersionInfo::class, new VersionInfo(0, 11, 0));
 
-        $template = self::defaultDependencyTemplate(coreMin:$coreMin, coreMax:$coreMax)->created()->generate("plugin.xml");
-        $this->generator = PluginGenerator::with([$template], function () use ($template) {
+        $template = self::defaultDependencyTemplate(coreMin:$coreMin, coreMax:$coreMax)->created()->constructManifest();
+        $this->generator = PluginGenerator::with([$template], function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
 
@@ -152,7 +150,7 @@ class ApiPluginDependencyTest extends PluginTestCase {
 
     #[DataProvider('pluginDependencySuccessProvider')]
     function testInstallWithPluginDependencySuccessfully(...$plugins) {
-        $this->app->instance(VersionInfo::class, new VersionInfo(0,11,0));
+        $this->app->instance(VersionInfo::class, new VersionInfo(0, 11, 0));
 
         $currentVersion = "1.1.1";
         $others = [];
@@ -163,17 +161,17 @@ class ApiPluginDependencyTest extends PluginTestCase {
                 version: $currentVersion
             );
 
-            $other->addBasic()->generate("plugin.xml");
+            $other->addBasic()->constructManifest();
             $others[] = $other;
         }
 
         $template = self::defaultDependencyTemplate(pluginDependencies: $plugins)
             ->created()
-            ->generate("plugin.xml");
+            ->constructManifest();
 
         $templates = array_merge($others, [$template]);
 
-        $this->generator = PluginGenerator::with($templates, function () use ($template) {
+        $this->generator = PluginGenerator::with($templates, function() use ($template) {
 
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
@@ -229,7 +227,7 @@ class ApiPluginDependencyTest extends PluginTestCase {
 
     #[DataProvider('pluginDependencyFailureProvider')]
     function testInstallWithPluginDependencyFails(...$plugins) {
-        $this->app->instance(VersionInfo::class, new VersionInfo(0,11,0));
+        $this->app->instance(VersionInfo::class, new VersionInfo(0, 11, 0));
 
         $currentVersion = app(VersionInfo::class)->getReleaseRaw();
         $others = [];
@@ -244,14 +242,14 @@ class ApiPluginDependencyTest extends PluginTestCase {
                 version: $currentVersion
             );
 
-            $other->addBasic()->generate("plugin.xml");
+            $other->addBasic()->constructManifest();
             $others[] = $other;
         }
 
-        $template = self::defaultDependencyTemplate(pluginDependencies: $plugins)->created()->generate("plugin.xml");
+        $template = self::defaultDependencyTemplate(pluginDependencies: $plugins)->created()->constructManifest();
         $templates = array_merge($others, [$template]);
 
-        $this->generator = PluginGenerator::with($templates, function () use ($template) {
+        $this->generator = PluginGenerator::with($templates, function() use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
             $response->assertStatus(422);

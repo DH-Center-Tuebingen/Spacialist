@@ -46,7 +46,7 @@ class MigrationTest extends TestCase {
         if($deprecatedManifest) {
             $template->setLegacyManifest();
         }
-        $this->generator = new PluginGenerator([$template->generate()]);
+        $this->generator = new PluginGenerator([$template->constructManifest()]);
         $this->generator->setUp();
         return $this->generator->getPlugin($template->plugin->name);
     }

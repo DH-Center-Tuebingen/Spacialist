@@ -41,7 +41,7 @@ class ApiPluginDiscoveryTest extends PluginTestCase {
      * database record, simulating a plugin that has never been discovered.
      */
     private function mockUndiscoveredPlugin(PluginTemplate $template): string {
-        $template->generate("plugin.xml");
+        $template->constructManifest();
         $pluginDir = PluginGenerator::getPluginDirectory($template->plugin->name);
         $this->manualCleanupDirs[] = PluginDirectoryGenerator::mockPluginDirectory($template, $pluginDir);
         return $pluginDir;
@@ -86,7 +86,7 @@ class ApiPluginDiscoveryTest extends PluginTestCase {
             name: 'RefreshablePlugin',
             uuid: Str::uuid()->toString(),
             version: '1.0.0'
-        ))->addBasic()->created()->generate("plugin.xml");
+        ))->addBasic()->created()->constructManifest();
 
         $this->generator = PluginGenerator::with([$template], function () use ($template) {
             $this->assertDatabaseHas('plugins', [
@@ -101,7 +101,7 @@ class ApiPluginDiscoveryTest extends PluginTestCase {
                 uuid: $template->plugin->uuid,
                 version: '2.0.0'
             );
-            $updatedTemplate->addBasic()->generate("plugin.xml");
+            $updatedTemplate->addBasic()->constructManifest();
             PluginDirectoryGenerator::mockPluginDirectory($updatedTemplate, PluginGenerator::getPluginDirectory('RefreshablePlugin'));
 
             $response = $this->userRequest()->post("/api/v1/plugin/refresh_info/{$template->plugin->id}");

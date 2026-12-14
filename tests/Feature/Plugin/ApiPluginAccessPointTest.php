@@ -10,13 +10,13 @@ use Tests\Support\Plugin\Generator as PluginGenerator;
 use Tests\Support\Plugin\Template as PluginTemplate;
 use Tests\PluginTestCase;
 
-class ApiPluginAccessPointtest extends PluginTestCase {
+class ApiPluginAccessPointtest extends PluginTestCase{
     private const PLUGIN_NAME = 'AccessPointPlugin';
     private const PLUGIN_UUID = '00000000-0000-0000-0000-000000000003';
 
     private ?PluginGenerator $generator = null;
 
-    static function defaultAccessPointTemplate(array $accessPoints = []): PluginTemplate {
+    protected function defaultAccessPointTemplate(array $accessPoints = []): PluginTemplate {
         $template = new PluginTemplate(
             name: static::PLUGIN_NAME,
             uuid: static::PLUGIN_UUID,
@@ -51,7 +51,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testInstallCreatesAccessPointFromManifest() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->created()->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->created()->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template, $accessPoint) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
@@ -72,7 +72,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
             ['id' => 'access_point_a', 'label' => 'a.label', 'path' => '/path_a'],
             ['id' => 'access_point_b', 'label' => 'b.label', 'path' => '/path_b'],
         ];
-        $template = self::defaultAccessPointTemplate($accessPoints)->created()->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate($accessPoints)->created()->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template, $accessPoints) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
@@ -91,7 +91,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
     }
 
     function testInstallWithEmptyAccessPointsCreatesNone() {
-        $template = self::defaultAccessPointTemplate()->created()->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate()->created()->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template) {
             $response = $this->userRequest()
                 ->post("/api/v1/plugin/install/{$template->plugin->id}");
@@ -104,7 +104,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     #[\PHPUnit\Framework\Attributes\DataProvider('invalidAccessPointProvider')]
     function testInstallSkipsInvalidAccessPointDefinition($accessPoint) {
-        $template = self::defaultAccessPointTemplate([$accessPoint])->created()->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->created()->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template) {
             // An invalid access point definition should be skipped, but must not fail the whole installation.
             $response = $this->userRequest()
@@ -129,7 +129,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
         $firstTemplate = self::defaultAccessPointTemplate([
             ['id' => $sharedIdentifier, 'label' => 'first.label', 'path' => '/first_path'],
-        ])->generate("plugin.xml");
+        ])->constructManifest();
 
         $secondTemplate = new PluginTemplate(
             name: 'OtherAccessPointPlugin',
@@ -141,7 +141,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
                 ['id' => $sharedIdentifier, 'label' => 'second.label', 'path' => '/second_path'],
             ])
             ->created()
-            ->generate("plugin.xml");
+            ->constructManifest();
 
         $this->generator = PluginGenerator::with([$firstTemplate, $secondTemplate], function () use ($firstTemplate, $secondTemplate, $sharedIdentifier) {
             $response = $this->userRequest()
@@ -160,7 +160,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testInstallRequiresPluginWritePermission() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->created()->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->created()->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template) {
             $this->useUserWithPermissions(['plugin_read']);
             $response = $this->userRequest()
@@ -174,7 +174,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testUninstallRemovesAccessPoints() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template, $accessPoint) {
             $this->assertDatabaseHas('plugin_service_access_points', [
                 'plugin_id' => $template->plugin->id,
@@ -194,7 +194,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testUninstallRequiresPluginWritePermission() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template, $accessPoint) {
             $this->useUserWithPermissions(['plugin_read']);
             $response = $this->userRequest()
@@ -215,7 +215,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testUserCanBeAssignedNewAccessPoint() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($accessPoint) {
             $targetUser = User::factory()->create(['accesspoints' => []]);
             $this->useUserWithPermissions(['users_roles_write']);
@@ -235,7 +235,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
             ['id' => 'access_point_a', 'label' => 'a.label', 'path' => '/path_a'],
             ['id' => 'access_point_b', 'label' => 'b.label', 'path' => '/path_b'],
         ];
-        $template = self::defaultAccessPointTemplate($accessPoints)->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate($accessPoints)->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($accessPoints) {
             $targetUser = User::factory()->create(['accesspoints' => [$accessPoints[0]['id']]]);
             $this->useUserWithPermissions(['users_roles_write']);
@@ -252,7 +252,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testUserAccessPointsCanBeRemoved() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($accessPoint) {
             $targetUser = User::factory()->create(['accesspoints' => [$accessPoint['id']]]);
             $this->useUserWithPermissions(['users_roles_write']);
@@ -269,7 +269,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testUserKeepsAccessPointsWhenPluginIsDisabled() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template, $accessPoint) {
             $targetUser = User::factory()->create(['accesspoints' => [$accessPoint['id']]]);
             $this->useUserWithPermissions(['plugin_write']);
@@ -284,7 +284,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testUserStillHasAccessPointsWhenPluginWasReenabled() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template, $accessPoint) {
             $targetUser = User::factory()->create(['accesspoints' => [$accessPoint['id']]]);
             $this->useUserWithPermissions(['plugin_write']);
@@ -299,7 +299,7 @@ class ApiPluginAccessPointtest extends PluginTestCase {
 
     function testUserAccessPointsAreRemovedWhenPluginIsRemoved() {
         $accessPoint = ['id' => 'example_access_point', 'label' => 'example.label', 'path' => '/example_path'];
-        $template = self::defaultAccessPointTemplate([$accessPoint])->generate("plugin.xml");
+        $template = self::defaultAccessPointTemplate([$accessPoint])->constructManifest();
         $this->generator = PluginGenerator::with([$template], function () use ($template, $accessPoint) {
             $targetUser = User::factory()->create(['accesspoints' => [$accessPoint['id'], 'another_access_point']]);
             $this->useUserWithPermissions(['plugin_write', 'plugin_delete']);

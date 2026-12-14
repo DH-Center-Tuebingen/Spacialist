@@ -111,9 +111,10 @@ PHP;
         );
     }
 
-    public function setMigrationPathXml(string $src): static {
+    public function setMigrationPathXml(string $src, ?bool $setSrc = true): static {
         $this->migrationDirectory = $src;
-        $this->addXml('migrations', null, [['src' => $src]]);
+        $attributes = $setSrc ? [['src' => $src]] : [];
+        $this->addXml('migrations', null, $attributes);
         return $this;
     }
 }

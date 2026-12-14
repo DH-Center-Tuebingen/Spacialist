@@ -41,7 +41,7 @@ class CssTest extends TestCase {
             ];
         }, $cssEntries));
 
-        return $template->generate();
+        return $template->constructManifest();
     }
 
     public function testNoCssEntriesInManifest() {

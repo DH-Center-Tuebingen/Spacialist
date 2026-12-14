@@ -75,8 +75,8 @@ class ApiPluginTest extends TestCase {
         // The refresh database trait seems not to reset the id sequence
         // therefore we do it manually here to ensure the ids of the test plugins are always the same.
         DB::statement("ALTER SEQUENCE IF EXISTS plugins_id_seq RESTART");
-        $fooTemplate = PluginTemplate::fromSlugArray(static::getFooPlugin())->addBasic()->setChangelog("Foo Plugin Changelog")->generate();
-        $barTemplate = PluginTemplate::fromSlugArray(static::getBarPlugin())->addBasic()->created()->generate();
+        $fooTemplate = PluginTemplate::fromSlugArray(static::getFooPlugin())->addBasic()->setChangelog("Foo Plugin Changelog")->constructManifest();
+        $barTemplate = PluginTemplate::fromSlugArray(static::getBarPlugin())->addBasic()->created()->constructManifest();
 
         $this->generator = new PluginGenerator([
             $fooTemplate,
@@ -163,7 +163,7 @@ class ApiPluginTest extends TestCase {
         $template = PluginTemplate::fromSlugArray($updatedFooPlugin)
             ->addBasic()
             ->setChangelog('updated')
-            ->generate();
+            ->constructManifest();
 
         $tmpdir = sys_get_temp_dir() . '/' . uniqid('plugin_test_', true);
         if(mkdir($tmpdir, 0755, true)) {
@@ -193,7 +193,7 @@ class ApiPluginTest extends TestCase {
         $backupFooPlugin = PluginTemplate::fromSlugArray($this->getFooPlugin())
             ->addBasic()
             ->setChangelog('backup')
-            ->generate();
+            ->constructManifest();
 
         PluginDirectoryGenerator::mockPluginDirectory($backupFooPlugin, $backupDirectory);
 
