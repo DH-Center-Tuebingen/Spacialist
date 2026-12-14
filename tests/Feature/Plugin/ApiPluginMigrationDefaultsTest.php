@@ -15,7 +15,7 @@ class ApiPluginMigrationDefaultsTest extends ApiPluginMigrationTest {
     protected function createDefaultTemplate(): MigrationTemplate {
         return parent::createDefaultTemplate()
             ->removeXmlByTag(MigrationService::XML_TAG)
-            ->addXml(MigrationService::XML_TAG, null, [])
+            ->addXml(MigrationService::XML_TAG, null, [[]])
             ->constructManifest();
     }
 }

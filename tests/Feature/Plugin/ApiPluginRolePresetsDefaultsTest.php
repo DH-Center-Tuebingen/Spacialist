@@ -12,7 +12,7 @@ class ApiPluginRolePresetsDefaultsTest extends ApiPluginRolePresetsTest {
     protected function createDefaultTemplate(): Template {
         return parent::createDefaultTemplate()
             ->removeXmlByTag(RolePresetService::XML_TAG)
-            ->addXml(RolePresetService::XML_TAG, null, [])
+            ->addXml(RolePresetService::XML_TAG, null, [[]])
             ->constructManifest();
     }
 }

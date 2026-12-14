@@ -9,6 +9,7 @@ use App\Plugin\Manifest as PluginManifest;
 use App\Support\BootstrapCache;
 use App\Support\Log\PluginLog;
 use App\User;
+use Illuminate\Support\Str;
 
 /**
  * Allows the definition of custom access_points for the application, that require special
@@ -66,7 +67,7 @@ class AccessPointsService extends PluginService implements ManifestContent {
                 'plugin_id' => $plugin->id,
                 'identifier' => $accessPoint['id'],
                 'label' => "plugin.{$plugin->slugName()}.{$accessPoint['label']}",
-                'path' => $accessPoint['path'],
+                'path' => Str::start($accessPoint['path'], "/")
             ]);
 
             return true;

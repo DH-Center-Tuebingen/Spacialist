@@ -44,7 +44,6 @@ class RouteService extends PluginService {
     public function install(Plugin $plugin, PluginManifest $manifest): void {
         $pluginDirectory = PluginDirectory::fromPlugin($plugin);
         $routesNode = $manifest->getTagNodes('routes');
-        info(json_encode($routesNode, JSON_PRETTY_PRINT));
         $middleware = 'api';
         if(empty($routesNode)) {
             $src = $this->findDeprecatedDefaultRoutes($plugin, $pluginDirectory);
@@ -56,10 +55,6 @@ class RouteService extends PluginService {
             throw new Exception("Multiple routes tags found for Plugin '{$plugin->name}'");
         } else {
             $node = $routesNode[0];
-            if(!isset($node['attributes']) || !isset($node['attributes']["src"])) {
-                PluginLog::for($plugin)->warning("Routes tag found but 'src' attribute is missing. Please ensure your plugin manifest is correctly formatted.");
-                return;
-            }
             $src = $node['attributes']["src"] ?? self::DEFAULT_ROUTE_FILE;
             $middleware = $node['attributes']["middleware"] ?? 'api';
         }

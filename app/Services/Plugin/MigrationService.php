@@ -4,6 +4,7 @@ namespace App\Services\Plugin;
 
 use App\Enums\LifecycleOperation;
 use App\Exceptions\PluginLifecycleException;
+use App\Support\Filesystem;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -212,8 +213,10 @@ class MigrationService extends PluginService {
     }
 
     function resolveDirectoryNamspace(Plugin $plugin, string $migrationDirectory): string {
-        $relativeMigrationPath = Str::after($migrationDirectory, PluginDirectory::getPathByName($plugin->name));
+        $migrationUnixPath = Filesystem::toUnixPath($migrationDirectory);
+        $relativeMigrationPath = Str::after($migrationUnixPath, PluginDirectory::getPathByName($plugin->name));
         $normalizedPath = str_replace('/', '\\', $relativeMigrationPath);
+        
         // Transform the path into a namespace e.g. app/plugins/my-plugin to App\Plugins\MyPlugin
         $namespace = collect(explode('\\', $normalizedPath))
             ->filter()

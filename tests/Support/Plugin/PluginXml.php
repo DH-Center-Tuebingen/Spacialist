@@ -2,6 +2,8 @@
 
 namespace Tests\Support\Plugin;
 
+use Exception;
+
 /**
  * Generates the plugin.xml for a plugin template.
  */
@@ -84,6 +86,9 @@ class PluginXml {
      */
     private function buildXMLParentMode(string $rootTag, array $content): string {
         $xmlContent = "";
+        if(count($content) === 0) {
+            throw new Exception("Content is incorrect! No XML node will be created. If you want to create a node without content use [[]]");
+        }
         foreach($content as $value) {
             $xmlContent .= "    <$rootTag ";
             $xmlContent .= $this->buildAttributes($value);

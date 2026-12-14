@@ -3,6 +3,7 @@
 namespace App\Plugin;
 
 use App\Plugin;
+use App\Support\Filesystem;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -42,7 +43,8 @@ class Directory {
         if($subpath !== "") {
             $path .= Str::start($subpath, '/');
         }
-        return $path;
+        
+        return Filesystem::toUnixPath($path);
     }
 
     /**
@@ -59,7 +61,7 @@ class Directory {
             $path .= Str::start($subpath, '/');
         }
 
-        return str_replace(["/", "\\"], DIRECTORY_SEPARATOR, $path);
+        return Filesystem::toUnixPath($path);
     }
 
     /**

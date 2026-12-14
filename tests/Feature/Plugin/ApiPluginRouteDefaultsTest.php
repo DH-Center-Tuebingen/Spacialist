@@ -13,7 +13,7 @@ class ApiPluginRouteDefaultsTest extends ApiPluginRouteTest {
     protected function getRouteTemplate(): Template{
         return parent::getRouteTemplate()
             ->removeXmlByTag(RouteService::XML_TAG)
-            ->addXml(RouteService::XML_TAG, null, [])
+            ->addXml(RouteService::XML_TAG, null, [[]])
             ->constructManifest();
     }
 }
