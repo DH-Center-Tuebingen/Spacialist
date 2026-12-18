@@ -6,8 +6,8 @@
         <button
             v-for="option in state.filteredSelections"
             :key="option.id"
-            class="btn btn-outline-primary"
-            :class="{'active': v.value?.id === option.id}"
+            class="btn"
+            :class="activeButtonClasses(option.id)"
             :disabled="disabled"
             @click="handleButtonSelection(option)"
         >
@@ -164,6 +164,12 @@
             // FETCH
 
             // FUNCTIONS
+            const activeButtonClasses = (id) => {
+                if(v.value?.id != id) return 'btn-outline-primary';
+
+                return disabled.value ? 'btn-primary active' : 'btn-outline-primary active';
+            };
+
             const getAttributeName = attributeId => {
                 return attributeStore.getAttributeName(attributeId);
             };
@@ -334,6 +340,7 @@
                 multiselectResetClasslist,
                 translateConcept,
                 // LOCAL
+                activeButtonClasses,
                 getAttributeName,
                 clearInputOnDelete,
                 handleTab,
