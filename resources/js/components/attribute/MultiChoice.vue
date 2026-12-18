@@ -28,7 +28,12 @@
                 class="multiselect-tag"
                 :class="{'pe-2': tagDisabled}"
             >
-                {{ translateConcept(option.concept_url) }}
+                <span
+                    class="text-truncate"
+                    :title="translateConcept(option.concept_url)"
+                >
+                    {{ translateConcept(option.concept_url) }}
+                </span>
                 <span
                     v-if="!tagDisabled"
                     class="multiselect-tag-remove"
