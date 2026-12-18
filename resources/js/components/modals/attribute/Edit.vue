@@ -98,7 +98,7 @@
                             class="col-form-label text-end col-md-2"
                             for="attribute-check-render-as-button"
                         >
-                            {{ t('global.render_as_buttons') }}:
+                            {{ t('global.attributes.metadata.render_as_buttons') }}:
                         </label>
                         <div class="col-md-10 d-flex align-items-center">
                             <div class="form-check form-switch">
@@ -226,8 +226,8 @@
                     metadata: null,
                 };
 
-                const metadata = {}
-                
+                const metadata = {};
+
                 // Check for changes in width metadata
                 if(state.attribute.pivot &&
                     (!state.attribute.pivot.metadata || state.width != state.attribute.pivot.metadata.width)
@@ -248,11 +248,11 @@
                 ) {
                     metadata.title = state.separatorTitle;
                 }
-                
+
                 if(Object.entries(metadata).length > 0){
-                    data.metadata = metadata
+                    data.metadata = metadata;
                 }
-                
+
                 context.emit('confirm', data);
             };
             const closeModal = _ => {
