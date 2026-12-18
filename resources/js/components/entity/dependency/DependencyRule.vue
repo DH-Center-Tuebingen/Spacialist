@@ -180,6 +180,7 @@
 
             const datatype = computed(_ => {
                 if(!attribute.value) return 'unsupported';
+                if(attribute.value?.datatype == 'daterange') return 'date';
                 return attribute.value?.datatype || 'unsupported';
             });
 
@@ -224,6 +225,12 @@
                 }
 
                 attributeData.value = attribute.value;
+
+                // Dependencies on daterange only make sense if tested against
+                // a fixed date, not a range. So we have to change this here
+                if(attributeData.value?.datatype == 'daterange') {
+                    attributeData.value.datatype = 'date';
+                }
                 attributeValueWrapper.value = { value };
             };
 

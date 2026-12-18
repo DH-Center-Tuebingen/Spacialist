@@ -36,7 +36,7 @@ function checkIfSet(type, value) {
     let tmpMatch = false;
     if(type == 'string-sc') {
         tmpMatch = value?.id !== undefined;
-    } else if(type == 'string-mc') {
+    } else if(type == 'string-mc' || type == 'daterange') {
         tmpMatch = Array.isArray(value) && value.length > 0;
     } else {
         tmpMatch = value != null && value != '' && value != 0;
@@ -70,9 +70,19 @@ export function evaluateRule(type, value, rule) {
     if(type == 'date') {
         value = new Date(value).getTime();
         ruleValue = new Date(ruleValue).getTime();
-    }
-
-    if(type == 'si-unit') {
+    } else if(type == 'daterange') {
+        // for lt/lte tests we check if rule is less than (equal) the start
+        // of the range
+        // for gt/gte teste we check if rule is greater than (equal) the end
+        // of the range
+        // so not the whole range needs to match
+        if(rule.operator == LESS.operator || rule.operator == LESS_OR_EQUAL.operator) {
+            value = new Date(value[0]).getTime();
+        } else if(rule.operator == GREATER.operator || rule.operator == GREATER_OR_EQUAL.operator) {
+            value = new Date(value[1]).getTime();
+        }
+        ruleValue = new Date(ruleValue).getTime();
+    } else if(type == 'si-unit') {
         value = value?.normalized;
     }
 
@@ -152,6 +162,11 @@ export function getOperatorsForDatatype(datatype) {
                 ...COMPARISON,
                 ...SET,
             ];
+        case 'daterange':
+            return [
+                ...COMPARISON,
+                ...SET,
+            ];
         default:
             throw new Error(`Unsupported datatype ${datatype}`);
     }
@@ -176,6 +191,7 @@ export const getInputTypeClass = datatype => {
         case 'boolean':
             return 'boolean';
         case 'date':
+        case 'daterange':
             return 'date';
         case 'string-sc':
         case 'string-mc':

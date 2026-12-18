@@ -45,6 +45,7 @@ All notable changes to this project will be documented in this file.
 - Disable Caret in disabled _Single Choice Dropdowns_ and _Multiple Choice Dropdowns_
 - _Attribute Usage Indicator_ in _Data Model Editor_ now also displays names of _Entity Types_ that use this _Attribute_
 - API endpoint for getting all entity data in one request to speed up entity loading
+- Add _date range_ attribute as dependency option
 
 ## 0.11.1
 ### Added
